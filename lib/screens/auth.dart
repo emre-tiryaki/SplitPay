@@ -58,7 +58,10 @@ class WelcomeScreen extends ConsumerWidget {
             ),
           ],
           _ => [
-            FilledButton(onPressed: () => context.go('/welcome/register'), child: const Text('Hesap oluştur')),
+            FilledButton(
+              onPressed: () => context.go('/welcome/register'),
+              child: const Text('Hesap oluştur'),
+            ),
             const SizedBox(height: 12),
             OutlinedButton(onPressed: () => context.go('/welcome/login'), child: const Text('Giriş yap')),
           ],
