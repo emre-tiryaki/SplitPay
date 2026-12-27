@@ -12,62 +12,60 @@ class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final repository = ref.watch(repositoryProvider);
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight - 56),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const _SplitBill(),
-                  const SizedBox(height: 32),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text('Hesabı bölüşün, arkadaş kalın', style: context.text.displaySmall),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Harcamaları yazın. Kimin kime ne kadar ödeyeceğini SplitPay hesaplasın.',
-                        style: context.text.bodyLarge?.copyWith(color: context.scheme.onSurfaceVariant),
-                      ),
-                      const SizedBox(height: 28),
-                      if (repository is DemoRepository) ...[
-                        FilledButton(
-                          onPressed: () => repository.actAs('deniz'),
-                          child: const Text('Demoyu aç'),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Demo modundasın. Örnek verilerle çalışırsın, uygulama kapanınca değişiklikler silinir.',
-                          style: context.text.bodySmall?.copyWith(color: context.scheme.onSurfaceVariant),
-                        ),
-                      ] else ...[
-                        FilledButton(
-                          onPressed: () => context.go('/welcome/register'),
-                          child: const Text('Hesap oluştur'),
-                        ),
-                        const SizedBox(height: 12),
-                        OutlinedButton(
-                          onPressed: () => context.go('/welcome/login'),
-                          child: const Text('Giriş yap'),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    body: SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const _SplitBill(),
+                const SizedBox(height: 32),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Hesabı bölüşün, arkadaş kalın', style: context.text.displaySmall),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Harcamaları yazın. Kimin kime ne kadar ödeyeceğini SplitPay hesaplasın.',
+                      style: context.text.bodyLarge?.copyWith(color: context.scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+    // Pinned, so the way in is visible on small phones too.
+    bottomNavigationBar: SafeArea(
+      minimum: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: switch (ref.watch(repositoryProvider)) {
+          final DemoRepository demo => [
+            FilledButton(onPressed: () => demo.actAs('deniz'), child: const Text('Demoyu aç')),
+            const SizedBox(height: 12),
+            Text(
+              'Demo modundasın. Örnek verilerle çalışırsın, uygulama kapanınca değişiklikler silinir.',
+              style: context.text.bodySmall?.copyWith(color: context.scheme.onSurfaceVariant),
+            ),
+          ],
+          _ => [
+            FilledButton(onPressed: () => context.go('/welcome/register'), child: const Text('Hesap oluştur')),
+            const SizedBox(height: 12),
+            OutlinedButton(onPressed: () => context.go('/welcome/login'), child: const Text('Giriş yap')),
+          ],
+        },
+      ),
+    ),
+  );
 }
 
 /// One bill, torn into three.

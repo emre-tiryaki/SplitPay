@@ -35,6 +35,7 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
+          profile: pixel_6
           script: bash tool/smoke.sh
       - if: always()
         run: |
