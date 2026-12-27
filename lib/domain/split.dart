@@ -15,7 +15,7 @@ List<int> allocate(int total, List<int> weights) {
     result.add((product ~/ sum).toInt());
     remainders.add(product % sum);
   }
-  final leftOver = total - result.fold(0, (acc, share) => acc + share);
+  final leftOver = total - result.fold<int>(0, (acc, share) => acc + share);
   final order = List.generate(weights.length, (i) => i)
     ..sort((a, b) {
       final byRemainder = remainders[b].compareTo(remainders[a]);

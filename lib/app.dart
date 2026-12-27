@@ -19,6 +19,7 @@ import 'screens/settle.dart';
 import 'screens/stats.dart';
 import 'state.dart';
 import 'ui/theme.dart';
+import 'ui/widgets.dart';
 
 class SplitPayApp extends ConsumerWidget {
   const SplitPayApp({super.key});

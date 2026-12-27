@@ -42,7 +42,7 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
       body: 'Grubu artık göremezsin. Geri dönmek için yeni bir davet gerekir.',
       action: 'Gruptan ayrıl',
     );
-    if (!confirmed) return;
+    if (!confirmed || !mounted) return;
     final router = GoRouter.of(context);
     await ref.read(repositoryProvider).removeMember(widget.ledger.group.id, userId);
     router.go('/');
@@ -55,7 +55,7 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
       body: 'Bütün harcamalar, ödemeler ve fişler herkes için silinir. Bu işlem geri alınamaz.',
       action: 'Grubu sil',
     );
-    if (!confirmed) return;
+    if (!confirmed || !mounted) return;
     final router = GoRouter.of(context);
     await ref.read(repositoryProvider).deleteGroup(widget.ledger.group.id);
     router.go('/');

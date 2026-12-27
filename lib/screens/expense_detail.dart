@@ -152,8 +152,9 @@ class _Receipts extends ConsumerWidget {
     try {
       photo = await ImagePicker().pickImage(source: source, maxWidth: 1600, imageQuality: 80);
     } on Exception {
-      if (context.mounted)
+      if (context.mounted) {
         showMessage(context, 'Fotoğrafa ulaşılamadı. Uygulamanın kamera ve galeri iznini aç.');
+      }
       return;
     }
     if (photo == null) return;

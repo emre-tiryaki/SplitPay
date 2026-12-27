@@ -25,6 +25,6 @@ Future<void> main() async {
 
 Future<Repository> _openRepository() async {
   if (_supabaseUrl.isEmpty || _supabaseKey.isEmpty) return DemoRepository.create();
-  await Supabase.initialize(url: _supabaseUrl, anonKey: _supabaseKey);
+  await Supabase.initialize(url: _supabaseUrl, publishableKey: _supabaseKey);
   return SupabaseRepository(Supabase.instance.client);
 }
