@@ -52,7 +52,11 @@ class SettleScreen extends ConsumerWidget {
                 onPressed: () => context.push(
                   Uri(
                     path: '/groups/${ledger.group.id}/pay',
-                    queryParameters: {'from': transfer.from, 'to': transfer.to, 'amount': '${transfer.amount}'},
+                    queryParameters: {
+                      'from': transfer.from,
+                      'to': transfer.to,
+                      'amount': '${transfer.amount}',
+                    },
                   ).toString(),
                 ),
                 child: Text(
@@ -105,13 +109,21 @@ class _BalanceTile extends StatelessWidget {
     subtitle: Text(balanceLabel(balance)),
     trailing: Text(
       formatMoney(balance.abs(), currency),
-      style: context.text.titleSmall?.copyWith(color: context.split.forBalance(balance, context.scheme.onSurface)),
+      style: context.text.titleSmall?.copyWith(
+        color: context.split.forBalance(balance, context.scheme.onSurface),
+      ),
     ),
   );
 }
 
 class PaymentScreen extends ConsumerStatefulWidget {
-  const PaymentScreen({super.key, required this.ledger, required this.from, required this.to, required this.amount});
+  const PaymentScreen({
+    super.key,
+    required this.ledger,
+    required this.from,
+    required this.to,
+    required this.amount,
+  });
 
   final Ledger ledger;
   final String from;

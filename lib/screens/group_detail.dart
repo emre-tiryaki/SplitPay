@@ -61,7 +61,8 @@ class GroupScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
               sliver: SliverList.list(
                 children: [
-                  for (final settlement in toApprove) SettlementApproval(ledger: ledger, settlement: settlement),
+                  for (final settlement in toApprove)
+                    SettlementApproval(ledger: ledger, settlement: settlement),
                   _MyAccount(ledger: ledger, userId: userId),
                   if (ledger.expenses.isNotEmpty) const SectionTitle('Harcamalar'),
                 ],
@@ -120,7 +121,8 @@ class _MyAccount extends StatelessWidget {
         SlipRow('Grubun harcaması', formatMoney(total, currency)),
         SlipRow('Senin payın', formatMoney(share, currency)),
         SlipRow('Cebinden çıkan', formatMoney(paid, currency)),
-        if (settled != 0) SlipRow(settled > 0 ? 'Ödediğin borç' : 'Aldığın ödeme', formatMoney(settled.abs(), currency)),
+        if (settled != 0)
+          SlipRow(settled > 0 ? 'Ödediğin borç' : 'Aldığın ödeme', formatMoney(settled.abs(), currency)),
         const SlipRule(),
         SlipRow(
           switch (balance) {

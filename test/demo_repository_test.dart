@@ -16,7 +16,8 @@ void main() {
     repository.actAs('deniz');
   });
 
-  Future<Ledger> ledger() async => (await repository.ledgers()).firstWhere((ledger) => ledger.group.id == trip);
+  Future<Ledger> ledger() async =>
+      (await repository.ledgers()).firstWhere((ledger) => ledger.group.id == trip);
 
   ExpenseDraft draft({
     String paidBy = 'deniz',
@@ -69,7 +70,10 @@ void main() {
   test('expenses are validated', () async {
     await expectLater(repository.saveExpense(draft(amount: 301)), refuses('split_mismatch'));
     await expectLater(repository.saveExpense(draft(paidBy: 'stranger')), refuses('not_a_member'));
-    await expectLater(repository.saveExpense(draft(spentOn: DateTime(2027, 1, 5))), refuses('date_in_future'));
+    await expectLater(
+      repository.saveExpense(draft(spentOn: DateTime(2027, 1, 5))),
+      refuses('date_in_future'),
+    );
   });
 
   test('a foreign expense is converted without losing a cent', () async {

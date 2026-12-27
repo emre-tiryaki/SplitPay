@@ -78,7 +78,10 @@ class MembersScreen extends ConsumerWidget {
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Text(line, style: context.text.bodySmall?.copyWith(color: context.scheme.onSurfaceVariant)),
+              child: Text(
+                line,
+                style: context.text.bodySmall?.copyWith(color: context.scheme.onSurfaceVariant),
+              ),
             ),
         ],
       ),

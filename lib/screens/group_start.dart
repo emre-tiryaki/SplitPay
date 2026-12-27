@@ -21,7 +21,11 @@ class IconPicker extends StatelessWidget {
     children: [
       for (final MapEntry(key: id, value: icon) in groupIcons.entries)
         ChoiceChip(
-          avatar: Icon(icon, size: 20, color: id == selected ? context.scheme.onPrimary : context.scheme.primary),
+          avatar: Icon(
+            icon,
+            size: 20,
+            color: id == selected ? context.scheme.onPrimary : context.scheme.primary,
+          ),
           label: Text(groupIconNames[id]!),
           selected: id == selected,
           onSelected: (_) => onChanged(id),

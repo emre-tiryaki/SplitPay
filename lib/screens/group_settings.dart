@@ -94,7 +94,12 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
           const Divider(),
           const SizedBox(height: 16),
           if (role == GroupRole.owner)
-            ActionButton('Grubu sil', style: ActionStyle.outlined, icon: Icons.delete_outline, onPressed: _delete)
+            ActionButton(
+              'Grubu sil',
+              style: ActionStyle.outlined,
+              icon: Icons.delete_outline,
+              onPressed: _delete,
+            )
           else
             ActionButton(
               'Gruptan ayrıl',

@@ -38,7 +38,10 @@ class WelcomeScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 28),
                       if (repository is DemoRepository) ...[
-                        FilledButton(onPressed: () => repository.actAs('deniz'), child: const Text('Demoyu aç')),
+                        FilledButton(
+                          onPressed: () => repository.actAs('deniz'),
+                          child: const Text('Demoyu aç'),
+                        ),
                         const SizedBox(height: 12),
                         Text(
                           'Demo modundasın. Örnek verilerle çalışırsın, uygulama kapanınca değişiklikler silinir.',
@@ -50,7 +53,10 @@ class WelcomeScreen extends ConsumerWidget {
                           child: const Text('Hesap oluştur'),
                         ),
                         const SizedBox(height: 12),
-                        OutlinedButton(onPressed: () => context.go('/welcome/login'), child: const Text('Giriş yap')),
+                        OutlinedButton(
+                          onPressed: () => context.go('/welcome/login'),
+                          child: const Text('Giriş yap'),
+                        ),
                       ],
                     ],
                   ),
@@ -116,7 +122,8 @@ bool _looksLikeEmail(String text) => RegExp(r'^\S+@\S+\.\S+$').hasMatch(text.tri
 
 String? _checkEmail(String? value) => _looksLikeEmail(value ?? '') ? null : 'Geçerli bir e-posta yaz.';
 
-String? _checkNewPassword(String? value) => (value ?? '').length >= 8 ? null : 'Şifre en az 8 karakter olmalı.';
+String? _checkNewPassword(String? value) =>
+    (value ?? '').length >= 8 ? null : 'Şifre en az 8 karakter olmalı.';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -162,7 +169,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
         Align(
           alignment: Alignment.centerRight,
-          child: TextButton(onPressed: () => context.go('/welcome/forgot'), child: const Text('Şifremi unuttum')),
+          child: TextButton(
+            onPressed: () => context.go('/welcome/forgot'),
+            child: const Text('Şifremi unuttum'),
+          ),
         ),
       ],
     ),

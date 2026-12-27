@@ -39,7 +39,11 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     var total = 0;
     for (final expense in expenses) {
       total += expense.baseAmount;
-      byCategory.update(expense.categoryId, (sum) => sum + expense.baseAmount, ifAbsent: () => expense.baseAmount);
+      byCategory.update(
+        expense.categoryId,
+        (sum) => sum + expense.baseAmount,
+        ifAbsent: () => expense.baseAmount,
+      );
       byPayer.update(expense.paidBy, (sum) => sum + expense.baseAmount, ifAbsent: () => expense.baseAmount);
     }
     List<MapEntry<String, int>> ranked(Map<String, int> sums) =>
@@ -53,9 +57,17 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         children: [
           Row(
             children: [
-              IconButton(tooltip: 'Önceki ay', icon: const Icon(Icons.chevron_left), onPressed: () => _move(-1)),
+              IconButton(
+                tooltip: 'Önceki ay',
+                icon: const Icon(Icons.chevron_left),
+                onPressed: () => _move(-1),
+              ),
               Expanded(
-                child: Text(formatMonth(_month), textAlign: TextAlign.center, style: context.text.titleMedium),
+                child: Text(
+                  formatMonth(_month),
+                  textAlign: TextAlign.center,
+                  style: context.text.titleMedium,
+                ),
               ),
               IconButton(
                 tooltip: 'Sonraki ay',
@@ -129,7 +141,10 @@ class _Bar extends StatelessWidget {
           children: [
             Row(
               children: [
-                if (icon != null) ...[Icon(icon, size: 20, color: context.scheme.primary), const SizedBox(width: 8)],
+                if (icon != null) ...[
+                  Icon(icon, size: 20, color: context.scheme.primary),
+                  const SizedBox(width: 8),
+                ],
                 Expanded(child: Text(label, style: context.text.bodyLarge)),
                 const SizedBox(width: 8),
                 Text(formatMoney(amount, currency), style: context.text.titleSmall),

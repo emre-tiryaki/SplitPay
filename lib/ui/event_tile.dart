@@ -50,7 +50,10 @@ class EventTile extends StatelessWidget {
       ),
       subtitle: Text(showGroup ? '${event.groupName}, $when' : when),
       trailing: event.unread
-          ? Semantics(label: 'Okunmadı', child: Icon(Icons.circle, size: 10, color: context.scheme.primary))
+          ? Semantics(
+              label: 'Okunmadı',
+              child: Icon(Icons.circle, size: 10, color: context.scheme.primary),
+            )
           : null,
       onTap: onTap,
     );

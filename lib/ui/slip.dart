@@ -93,7 +93,10 @@ class SlipRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Text(value, style: style?.copyWith(color: valueColor, fontWeight: FontWeight.w600)),
+            Text(
+              value,
+              style: style?.copyWith(color: valueColor, fontWeight: FontWeight.w600),
+            ),
           ],
         ),
       ),

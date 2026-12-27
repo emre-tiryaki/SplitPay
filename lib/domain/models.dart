@@ -255,7 +255,8 @@ class Ledger {
       group: Group.fromJson(json),
       members: rows('group_members', Member.fromJson)..sort(_byRole),
       expenses: rows('expenses', Expense.fromJson)..sort(newestFirst),
-      settlements: rows('settlements', Settlement.fromJson)..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+      settlements: rows('settlements', Settlement.fromJson)
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
       budgets: {
         for (final row in json['group_budgets'] as List)
           (row as Json)['category_id'] as String: row['amount_minor'] as int,

@@ -1,6 +1,5 @@
 // Renders docs/screenshots from the demo data:
 //   flutter test tool/screenshots_test.dart --update-goldens
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:splitpay/app.dart';
@@ -26,7 +25,9 @@ void main() {
       var target = path;
       if (path.contains(':tour')) {
         final ledgers = await app.repository.ledgers();
-        final tour = ledgers.expand((ledger) => ledger.expenses).firstWhere((expense) => expense.currency == 'EUR');
+        final tour = ledgers
+            .expand((ledger) => ledger.expenses)
+            .firstWhere((expense) => expense.currency == 'EUR');
         target = path.replaceFirst(':tour', tour.id);
       }
       app.router.go(target);
@@ -44,7 +45,10 @@ void main() {
   testWidgets('groups', (tester) => shoot(tester, 'groups', '/'));
   testWidgets('group', (tester) => shoot(tester, 'group', trip));
   testWidgets('settle', (tester) => shoot(tester, 'settle', '$trip/settle'));
-  testWidgets('settle dark', (tester) => shoot(tester, 'settle-dark', '$trip/settle', brightness: Brightness.dark));
+  testWidgets(
+    'settle dark',
+    (tester) => shoot(tester, 'settle-dark', '$trip/settle', brightness: Brightness.dark),
+  );
   testWidgets('groups dark', (tester) => shoot(tester, 'groups-dark', '/', brightness: Brightness.dark));
   testWidgets('expense', (tester) => shoot(tester, 'expense', '$trip/expenses/:tour'));
   testWidgets('members', (tester) => shoot(tester, 'members', '$trip/members'));

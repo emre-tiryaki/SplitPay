@@ -87,7 +87,12 @@ abstract interface class Repository {
   Future<List<Comment>> comments(String expenseId);
   Future<void> addComment(String expenseId, String body);
 
-  Future<void> recordSettlement(String groupId, {required String from, required String to, required int amount});
+  Future<void> recordSettlement(
+    String groupId, {
+    required String from,
+    required String to,
+    required int amount,
+  });
   Future<void> decideSettlement(String settlementId, {required bool accept});
 
   Future<List<AppEvent>> notifications();

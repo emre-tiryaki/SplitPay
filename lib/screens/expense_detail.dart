@@ -41,7 +41,10 @@ class ExpenseDetailScreen extends ConsumerWidget {
     if (expense == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Guidance(title: 'Bu harcama silinmiş', body: 'Gruptaki diğer harcamalara geri dönebilirsin.'),
+        body: const Guidance(
+          title: 'Bu harcama silinmiş',
+          body: 'Gruptaki diğer harcamalara geri dönebilirsin.',
+        ),
       );
     }
     final userId = ref.watch(userIdProvider).valueOrNull ?? '';
@@ -102,7 +105,8 @@ class ExpenseDetailScreen extends ConsumerWidget {
             const SectionTitle('Not'),
             Text(expense.note, style: context.text.bodyMedium),
           ],
-          if (expense.receipts.isNotEmpty || canEdit) _Receipts(ledger: ledger, expense: expense, canEdit: canEdit),
+          if (expense.receipts.isNotEmpty || canEdit)
+            _Receipts(ledger: ledger, expense: expense, canEdit: canEdit),
           _Comments(ledger: ledger, expense: expense, canWrite: ledger.member(userId).role.canWrite),
           const SizedBox(height: 24),
           Text(
@@ -148,7 +152,8 @@ class _Receipts extends ConsumerWidget {
     try {
       photo = await ImagePicker().pickImage(source: source, maxWidth: 1600, imageQuality: 80);
     } on Exception {
-      if (context.mounted) showMessage(context, 'Fotoğrafa ulaşılamadı. Uygulamanın kamera ve galeri iznini aç.');
+      if (context.mounted)
+        showMessage(context, 'Fotoğrafa ulaşılamadı. Uygulamanın kamera ve galeri iznini aç.');
       return;
     }
     if (photo == null) return;
@@ -220,7 +225,9 @@ class _ReceiptImageState extends State<_ReceiptImage> {
             child: Image.memory(data, fit: BoxFit.cover),
           ),
         ),
-        AsyncSnapshot(hasError: true) => const Center(child: Text('Fiş yüklenemedi', textAlign: TextAlign.center)),
+        AsyncSnapshot(hasError: true) => const Center(
+          child: Text('Fiş yüklenemedi', textAlign: TextAlign.center),
+        ),
         _ => const Center(child: CircularProgressIndicator()),
       },
     ),
@@ -271,7 +278,9 @@ class _CommentsState extends ConsumerState<_Comments> {
                 contentPadding: EdgeInsets.zero,
                 leading: Avatar.member(widget.ledger.member(comment.userId)),
                 title: Text(comment.body, style: context.text.bodyMedium),
-                subtitle: Text('${widget.ledger.member(comment.userId).name}, ${formatMoment(comment.createdAt)}'),
+                subtitle: Text(
+                  '${widget.ledger.member(comment.userId).name}, ${formatMoment(comment.createdAt)}',
+                ),
               ),
           ],
         ),

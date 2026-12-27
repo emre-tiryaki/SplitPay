@@ -115,10 +115,12 @@ class _GroupList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
       children: [
-        for (final MapEntry(key: currency, value: total) in totals.entries) _Total(total: total, currency: currency),
+        for (final MapEntry(key: currency, value: total) in totals.entries)
+          _Total(total: total, currency: currency),
         if (toApprove.isNotEmpty) ...[
           const SizedBox(height: 20),
-          for (final (ledger, settlement) in toApprove) _ApprovalNotice(ledger: ledger, settlement: settlement),
+          for (final (ledger, settlement) in toApprove)
+            _ApprovalNotice(ledger: ledger, settlement: settlement),
         ],
         SectionTitle(
           'Gruplar',
@@ -205,7 +207,11 @@ class _GroupTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     contentPadding: const EdgeInsets.symmetric(vertical: 6),
-    leading: Icon(groupIcons[ledger.group.icon] ?? Icons.groups_2_outlined, size: 28, color: context.scheme.primary),
+    leading: Icon(
+      groupIcons[ledger.group.icon] ?? Icons.groups_2_outlined,
+      size: 28,
+      color: context.scheme.primary,
+    ),
     title: Text(ledger.group.name, style: context.text.titleMedium),
     subtitle: Text('${ledger.activeMembers.length} kişi'),
     trailing: Column(

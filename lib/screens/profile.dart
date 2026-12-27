@@ -128,7 +128,9 @@ class _EditProfileFormState extends ConsumerState<_EditProfileForm> {
     note: _problem,
     action: ActionButton('Profili kaydet', onPressed: _save),
     children: [
-      Center(child: Avatar(name: _name.text, color: _color, radius: 44)),
+      Center(
+        child: Avatar(name: _name.text, color: _color, radius: 44),
+      ),
       const SizedBox(height: 20),
       TextField(
         controller: _name,

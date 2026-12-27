@@ -89,7 +89,13 @@ enum ActionStyle { filled, outlined, text }
 
 /// A button that runs an async action once at a time and reports failures.
 class ActionButton extends StatefulWidget {
-  const ActionButton(this.label, {super.key, required this.onPressed, this.style = ActionStyle.filled, this.icon});
+  const ActionButton(
+    this.label, {
+    super.key,
+    required this.onPressed,
+    this.style = ActionStyle.filled,
+    this.icon,
+  });
 
   final String label;
   final Future<void> Function() onPressed;

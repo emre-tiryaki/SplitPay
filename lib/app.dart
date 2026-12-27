@@ -89,7 +89,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           _groupRoute('new-expense', (ledger, _) => ExpenseFormScreen(ledger: ledger)),
           _groupRoute(
             'expenses/:expenseId',
-            (ledger, state) => ExpenseDetailScreen(ledger: ledger, expenseId: state.pathParameters['expenseId']!),
+            (ledger, state) =>
+                ExpenseDetailScreen(ledger: ledger, expenseId: state.pathParameters['expenseId']!),
           ),
           _groupRoute(
             'expenses/:expenseId/edit',
@@ -125,9 +126,7 @@ String? _guard(Repository repository, GoRouterState state) {
 typedef _LedgerBuilder = Widget Function(Ledger ledger, GoRouterState state);
 
 GoRouterWidgetBuilder _withLedger(_LedgerBuilder build) =>
-    (context, state) => LedgerLoader(
-      groupId: state.pathParameters['id']!,
-      builder: (ledger) => build(ledger, state),
-    );
+    (context, state) =>
+        LedgerLoader(groupId: state.pathParameters['id']!, builder: (ledger) => build(ledger, state));
 
 GoRoute _groupRoute(String path, _LedgerBuilder build) => GoRoute(path: path, builder: _withLedger(build));

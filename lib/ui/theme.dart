@@ -126,7 +126,11 @@ ThemeData buildTheme(Brightness brightness) {
       titleTextStyle: text.titleLarge?.copyWith(color: ink, fontFamily: 'Familjen Grotesk'),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(minimumSize: const Size(64, 52), shape: buttonShape, textStyle: text.labelLarge),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(64, 52),
+        shape: buttonShape,
+        textStyle: text.labelLarge,
+      ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
@@ -137,7 +141,11 @@ ThemeData buildTheme(Brightness brightness) {
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(minimumSize: const Size(48, 48), shape: buttonShape, textStyle: text.labelLarge),
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        shape: buttonShape,
+        textStyle: text.labelLarge,
+      ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: saffron,
@@ -179,7 +187,10 @@ ThemeData buildTheme(Brightness brightness) {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       shape: buttonShape,
-      contentTextStyle: text.bodyMedium?.copyWith(color: scheme.onInverseSurface, fontFamily: 'Familjen Grotesk'),
+      contentTextStyle: text.bodyMedium?.copyWith(
+        color: scheme.onInverseSurface,
+        fontFamily: 'Familjen Grotesk',
+      ),
     ),
   );
 }

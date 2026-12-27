@@ -37,7 +37,9 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
 
   /// Active members, plus anyone already on the expense who has since left.
   late final List<Member> _people = widget.ledger.members
-      .where((member) => member.active || (_old?.shares.any((share) => share.userId == member.userId) ?? false))
+      .where(
+        (member) => member.active || (_old?.shares.any((share) => share.userId == member.userId) ?? false),
+      )
       .toList();
 
   /// One input per person for the modes that need a number.
@@ -256,9 +258,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             included: _included.contains(person.userId),
             input: _inputs[person.userId]!,
             share: shareOf[person.userId],
-            onToggle: (value) => setState(
-              () => value ? _included.add(person.userId) : _included.remove(person.userId),
-            ),
+            onToggle: (value) =>
+                setState(() => value ? _included.add(person.userId) : _included.remove(person.userId)),
             onInput: () => setState(() {}),
           ),
           const Divider(),
@@ -294,7 +295,9 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             contentPadding: const EdgeInsets.symmetric(vertical: 4),
             border: UnderlineInputBorder(borderSide: BorderSide(color: context.scheme.outline)),
             enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: context.scheme.outline)),
-            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: context.scheme.primary, width: 2)),
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: context.scheme.primary, width: 2),
+            ),
           ),
         ),
       ),

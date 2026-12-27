@@ -65,7 +65,8 @@ class DemoRepository implements Repository {
   Future<void> signIn(String email, String password) async => throw const AppException('demo_auth');
 
   @override
-  Future<bool> signUp(String name, String email, String password) async => throw const AppException('demo_auth');
+  Future<bool> signUp(String name, String email, String password) async =>
+      throw const AppException('demo_auth');
 
   @override
   Future<void> requestPasswordCode(String email) async => throw const AppException('demo_auth');
@@ -83,9 +84,8 @@ class DemoRepository implements Repository {
 
   Never _refuse([String code = 'not_allowed']) => throw AppException(code);
 
-  Member? _active(String groupId, String userId) => _members[groupId]
-      ?.where((member) => member.userId == userId && member.active)
-      .firstOrNull;
+  Member? _active(String groupId, String userId) =>
+      _members[groupId]?.where((member) => member.userId == userId && member.active).firstOrNull;
 
   GroupRole _role(String groupId) => _active(groupId, _userId!)?.role ?? _refuse();
 
@@ -151,7 +151,10 @@ class DemoRepository implements Repository {
   }
 
   void _requireNoFormerMember(String groupId, Iterable<String> userIds) {
-    final former = _members[groupId]!.where((member) => !member.active).map((member) => member.userId).toSet();
+    final former = _members[groupId]!
+        .where((member) => !member.active)
+        .map((member) => member.userId)
+        .toSet();
     if (userIds.any(former.contains)) _refuse('member_left');
   }
 
@@ -203,7 +206,8 @@ class DemoRepository implements Repository {
   void _addGroup(Group group, Map<String, GroupRole> roles) {
     _groups[group.id] = group;
     _members[group.id] = [
-      for (final MapEntry(:key, :value) in roles.entries) Member(userId: key, name: '', color: 0, role: value),
+      for (final MapEntry(:key, :value) in roles.entries)
+        Member(userId: key, name: '', color: 0, role: value),
     ];
     _expenses[group.id] = [];
     _settlements[group.id] = [];
@@ -260,7 +264,13 @@ class DemoRepository implements Repository {
   void _replaceMember(String groupId, String userId, {GroupRole? role, bool active = true}) {
     final members = _members[groupId]!;
     final index = members.indexWhere((member) => member.userId == userId);
-    members[index] = Member(userId: userId, name: '', color: 0, role: role ?? members[index].role, active: active);
+    members[index] = Member(
+      userId: userId,
+      name: '',
+      color: 0,
+      role: role ?? members[index].role,
+      active: active,
+    );
   }
 
   @override
@@ -290,7 +300,8 @@ class DemoRepository implements Repository {
   // --- Expenses ----------------------------------------------------------
 
   @override
-  Future<double> rate(String base, String quote, DateTime date) async => _liraRates[base]! / _liraRates[quote]!;
+  Future<double> rate(String base, String quote, DateTime date) async =>
+      _liraRates[base]! / _liraRates[quote]!;
 
   @override
   Future<String> saveExpense(ExpenseDraft draft, {String? id}) async {

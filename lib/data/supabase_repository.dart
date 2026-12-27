@@ -153,7 +153,8 @@ class SupabaseRepository implements Repository {
 
   @override
   Future<String> createGroup(String name, String icon, String currency) => _mutate(
-    () => _client.rpc<String>('create_group', params: {'p_name': name, 'p_icon': icon, 'p_currency': currency}),
+    () =>
+        _client.rpc<String>('create_group', params: {'p_name': name, 'p_icon': icon, 'p_currency': currency}),
   );
 
   /// RLS filters forbidden rows instead of failing, so an empty result means "refused".
@@ -163,7 +164,9 @@ class SupabaseRepository implements Repository {
 
   @override
   Future<void> updateGroup(String groupId, String name, String icon) => _mutate(
-    () => _requireRow(_client.from('groups').update({'name': name, 'icon': icon}).eq('id', groupId).select('id')),
+    () => _requireRow(
+      _client.from('groups').update({'name': name, 'icon': icon}).eq('id', groupId).select('id'),
+    ),
   );
 
   @override
@@ -193,7 +196,10 @@ class SupabaseRepository implements Repository {
 
   @override
   Future<void> setRole(String groupId, String userId, GroupRole role) => _mutate(
-    () => _client.rpc<void>('set_member_role', params: {'p_group': groupId, 'p_user': userId, 'p_role': role.name}),
+    () => _client.rpc<void>(
+      'set_member_role',
+      params: {'p_group': groupId, 'p_user': userId, 'p_role': role.name},
+    ),
   );
 
   @override
@@ -241,21 +247,26 @@ class SupabaseRepository implements Repository {
       _mutate(() => _client.rpc<void>('delete_expense', params: {'p_id': expenseId}));
 
   @override
-  Future<void> addReceipt(String groupId, String expenseId, Uint8List bytes, String mimeType) => _mutate(() async {
-    final extension = mimeType.split('/').last;
-    final path = '$groupId/$expenseId/${DateTime.now().microsecondsSinceEpoch}.$extension';
-    await _client.storage
-        .from('receipts')
-        .uploadBinary(path, bytes, fileOptions: FileOptions(contentType: mimeType));
-    await _client.from('expense_receipts').insert({'expense_id': expenseId, 'path': path});
-  });
+  Future<void> addReceipt(String groupId, String expenseId, Uint8List bytes, String mimeType) =>
+      _mutate(() async {
+        final extension = mimeType.split('/').last;
+        final path = '$groupId/$expenseId/${DateTime.now().microsecondsSinceEpoch}.$extension';
+        await _client.storage
+            .from('receipts')
+            .uploadBinary(path, bytes, fileOptions: FileOptions(contentType: mimeType));
+        await _client.from('expense_receipts').insert({'expense_id': expenseId, 'path': path});
+      });
 
   @override
   Future<Uint8List> receipt(String path) => _run(() => _client.storage.from('receipts').download(path));
 
   @override
   Future<List<Comment>> comments(String expenseId) => _run(() async {
-    final rows = await _client.from('expense_comments').select().eq('expense_id', expenseId).order('created_at');
+    final rows = await _client
+        .from('expense_comments')
+        .select()
+        .eq('expense_id', expenseId)
+        .order('created_at');
     return rows.map(Comment.fromJson).toList();
   });
 
@@ -264,17 +275,22 @@ class SupabaseRepository implements Repository {
       _mutate(() => _client.from('expense_comments').insert({'expense_id': expenseId, 'body': body}));
 
   @override
-  Future<void> recordSettlement(String groupId, {required String from, required String to, required int amount}) =>
-      _mutate(
-        () => _client.rpc<String>(
-          'record_settlement',
-          params: {'p_group': groupId, 'p_from': from, 'p_to': to, 'p_amount': amount},
-        ),
-      );
+  Future<void> recordSettlement(
+    String groupId, {
+    required String from,
+    required String to,
+    required int amount,
+  }) => _mutate(
+    () => _client.rpc<String>(
+      'record_settlement',
+      params: {'p_group': groupId, 'p_from': from, 'p_to': to, 'p_amount': amount},
+    ),
+  );
 
   @override
-  Future<void> decideSettlement(String settlementId, {required bool accept}) =>
-      _mutate(() => _client.rpc<void>('decide_settlement', params: {'p_id': settlementId, 'p_accept': accept}));
+  Future<void> decideSettlement(String settlementId, {required bool accept}) => _mutate(
+    () => _client.rpc<void>('decide_settlement', params: {'p_id': settlementId, 'p_accept': accept}),
+  );
 
   @override
   Future<List<AppEvent>> notifications() => _run(() async {
