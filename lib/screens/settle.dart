@@ -24,6 +24,7 @@ class SettleScreen extends ConsumerWidget {
     final transfers = simplify(balances);
     final mine = transfers.where((transfer) => transfer.from == userId || transfer.to == userId).toList();
     final canWrite = ledger.member(userId).role.canWrite;
+    final pending = ledger.settlements.where((s) => s.status == SettlementStatus.pending);
     String shortName(String id) => id == userId ? 'Sen' : ledger.member(id).name.split(' ').first;
 
     return Scaffold(
@@ -45,6 +46,15 @@ class SettleScreen extends ConsumerWidget {
                   ),
             ],
           ),
+          if (pending.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            for (final settlement in pending)
+              Text(
+                'Onay bekliyor, henüz düşülmedi: ${shortName(settlement.from)} → ${shortName(settlement.to)}, '
+                '${formatMoney(settlement.amount, currency)}',
+                style: context.text.bodySmall?.copyWith(color: context.scheme.onSurfaceVariant),
+              ),
+          ],
           if (canWrite)
             for (final transfer in mine) ...[
               const SizedBox(height: 16),

@@ -13,8 +13,7 @@ class SupabaseRepository implements Repository {
       final userId = state.session?.user.id;
       if (userId == _listeningAs) return;
       _listeningAs = userId;
-      _client.removeAllChannels();
-      if (userId != null) _listen();
+      _switchListener(userId);
       _authChanges.add(userId);
     }, onError: (Object _) {});
   }
@@ -23,13 +22,21 @@ class SupabaseRepository implements Repository {
   final _authChanges = StreamController<String?>.broadcast();
   final _changes = StreamController<void>.broadcast();
   String? _listeningAs;
+  RealtimeChannel? _channel;
   Timer? _debounce;
 
   static const _ledgerColumns =
       '*, group_members(*, profiles(full_name, color)), '
       'expenses(*, expense_splits(*), expense_receipts(path)), settlements(*), group_budgets(*)';
 
-  void _listen() {
+  Future<void> _switchListener(String? userId) async {
+    final old = _channel;
+    _channel = null;
+    if (old != null) await _client.removeChannel(old);
+    if (userId != null && userId == _listeningAs) _channel = _listen();
+  }
+
+  RealtimeChannel _listen() {
     final channel = _client.channel('ledger');
     for (final table in const ['expenses', 'settlements', 'group_members', 'notifications']) {
       channel.onPostgresChanges(
@@ -43,7 +50,7 @@ class SupabaseRepository implements Repository {
         },
       );
     }
-    channel.subscribe();
+    return channel.subscribe();
   }
 
   @override

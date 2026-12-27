@@ -79,6 +79,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           const SizedBox(height: 12),
           FittedBox(
             fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
             child: Text(formatMoney(total, currency), style: context.text.displaySmall),
           ),
           SectionTitle(

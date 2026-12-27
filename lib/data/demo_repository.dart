@@ -55,6 +55,9 @@ class DemoRepository implements Repository {
   @override
   Stream<void> get changes => _changes.stream;
 
+  /// Ids and names of everyone in the sample data.
+  Map<String, String> get people => _people.map((id, person) => MapEntry(id, person.name));
+
   /// Switches the acting person. The demo starts as `deniz`.
   void actAs(String? userId) {
     _userId = userId;

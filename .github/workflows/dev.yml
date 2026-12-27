@@ -17,7 +17,7 @@ jobs:
           flutter-version: 3.35.7
           cache: true
       - run: flutter pub get
-      - run: dart fix --apply && dart format lib test tool
+      - run: dart fix --apply && dart format lib test tool integration
       - run: flutter analyze
       - run: flutter test 2>&1 | grep -vE '^\s*$' | tail -150; exit ${PIPESTATUS[0]}
         if: success() || failure()

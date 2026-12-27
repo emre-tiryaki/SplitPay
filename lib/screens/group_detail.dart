@@ -197,7 +197,7 @@ class _ExpenseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final payer = expense.paidBy == userId ? 'Sen ödedin' : '${ledger.member(expense.paidBy).name} ödedi';
+    final payer = expense.paidBy == userId ? 'sen ödedin' : '${ledger.member(expense.paidBy).name} ödedi';
     final share = expense.baseShareOf(userId);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(vertical: 4),

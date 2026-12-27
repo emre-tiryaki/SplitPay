@@ -201,7 +201,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
       children: [
         _amountRow(context),
         if (_isForeign) _rateLine(context, amount),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
         TextField(
           controller: _title,
           maxLength: 80,

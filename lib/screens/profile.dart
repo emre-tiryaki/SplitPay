@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/demo_repository.dart';
 import '../domain/models.dart';
 import '../domain/money.dart';
 import '../state.dart';
@@ -59,6 +60,21 @@ class ProfileScreen extends ConsumerWidget {
               onTap: () => context.push('/profile/ibans'),
             ),
             const Divider(),
+            if (repository is DemoRepository) ...[
+              const SectionTitle('Demoyu başka biri olarak gör'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final MapEntry(key: id, value: name) in repository.people.entries)
+                    ChoiceChip(
+                      label: Text(name),
+                      selected: id == profile.id,
+                      onSelected: (_) => repository.actAs(id),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 24),
             ActionButton(
               repository.isDemo ? 'Demodan çık' : 'Çıkış yap',
