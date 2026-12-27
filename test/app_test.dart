@@ -60,6 +60,16 @@ void main() {
     expect(find.text('Hesabın kapalı'), findsOneWidget);
   });
 
+  testWidgets('the demo can be seen as someone else', (tester) async {
+    final app = await pumpApp(tester);
+    app.router.go('/profile');
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Zeynep Kaya');
+    await tapText(tester, 'Gruplar');
+    expect(find.text('Kaş tatili'), findsOneWidget);
+    expect(find.text('Bizim ev'), findsNothing);
+  });
+
   testWidgets('percentages must reach 100', (tester) async {
     final app = await pumpApp(tester);
     app.router.go('/groups/group-office/new-expense');

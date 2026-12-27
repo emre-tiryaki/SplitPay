@@ -1,5 +1,7 @@
 // Renders docs/screenshots from the demo data:
 //   flutter test tool/screenshots_test.dart --update-goldens
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:splitpay/app.dart';
@@ -30,7 +32,8 @@ void main() {
             .firstWhere((expense) => expense.currency == 'EUR');
         target = path.replaceFirst(':tour', tour.id);
       }
-      app.router.go(target);
+      // Pushed like a real visit, so the back button shows.
+      path.startsWith('/groups/') ? unawaited(app.router.push(target)) : app.router.go(target);
       await tester.pumpAndSettle();
       await prepare?.call();
       await tester.pumpAndSettle();
