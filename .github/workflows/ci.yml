@@ -26,7 +26,7 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: dart format --output=none --set-exit-if-changed lib test tool
+      - run: dart format --output=none --set-exit-if-changed lib test tool integration
       - run: flutter analyze
       - run: flutter test
 
@@ -52,10 +52,33 @@ jobs:
       - run: supabase/tests/run.sh
       - run: node --test supabase/tests/rate_test.ts
 
+  supabase:
+    name: Supabase integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase start -x studio,imgproxy,logflare,vector,postgres-meta
+      - run: supabase status -o env | grep -E '^(API_URL|ANON_KEY)=' | tr -d '"' >> "$GITHUB_ENV"
+      - run: >-
+          flutter test integration/supabase_test.dart
+          --dart-define=SUPABASE_URL=$API_URL --dart-define=SUPABASE_KEY=$ANON_KEY
+      - name: Live exchange rate (does not block)
+        continue-on-error: true
+        run: >-
+          flutter test integration/rate_live_test.dart
+          --dart-define=SUPABASE_URL=$API_URL --dart-define=SUPABASE_KEY=$ANON_KEY
+
   apk:
     name: Build APK
     runs-on: ubuntu-latest
-    needs: [app, database]
+    needs: [app, database, supabase]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

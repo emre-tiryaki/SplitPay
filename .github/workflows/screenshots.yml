@@ -1,0 +1,22 @@
+name: Screenshots
+
+# Renders docs/screenshots and offers them as a download; commit them yourself after a look.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.35.7
+          cache: true
+      - run: flutter test tool/screenshots_test.dart --update-goldens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: docs/screenshots

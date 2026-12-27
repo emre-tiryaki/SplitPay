@@ -6,7 +6,7 @@ Uygulama Supabase ile çalışır. Anahtar girmeden denenebilmesi ve ekran testl
 ## İstek
 Tek bir `Repository` arayüzü ve iki uygulaması:
 - `SupabaseRepository`: PostgREST, RPC, Storage, Realtime ve `get-rate`.
-- `DemoRepository`: bellekte örnek veri. Aynı yetki ve iş kurallarını uygular.
+- `DemoRepository`: bellekte örnek veri. Aynı yetki ve iş kurallarını uygular. Profil ekranından başka bir kişiye geçilebilir, böylece roller ve ödeme onayı tek cihazda denenir.
 
 `SUPABASE_URL` ve `SUPABASE_KEY` `--dart-define` ile verilmişse Supabase, verilmemişse demo açılır.
 
