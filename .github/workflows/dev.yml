@@ -1,0 +1,31 @@
+name: Dev loop
+on:
+  push:
+    branches: [feat/splitpay-app]
+permissions:
+  contents: write
+concurrency:
+  group: dev
+  cancel-in-progress: true
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.35.7
+          cache: true
+      - run: flutter pub get
+      - run: dart fix --apply && dart format lib test tool
+      - run: flutter analyze
+      - run: flutter test 2>&1 | grep -vE '^\s*$' | tail -150; exit ${PIPESTATUS[0]}
+        if: success() || failure()
+      - run: flutter test tool/screenshots_test.dart --update-goldens 2>&1 | tail -80; exit ${PIPESTATUS[0]}
+        if: success() || failure()
+      - if: always()
+        run: |
+          git config user.name "Emre Tiryaki"
+          git config user.email "tiryakiemre18@gmail.com"
+          git add -A
+          git diff --cached --quiet || { git commit -m "chore: format code and render screenshots"; git push; }

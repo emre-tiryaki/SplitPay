@@ -51,9 +51,9 @@ Roller grup bazındadır. Aynı kişi bir grupta sahip, başka bir grupta izleyi
 | `notifications` | Kişiye özel bildirimler |
 | `activity_log` | Grubun değişiklik geçmişi |
 
-## Ekranlar (21)
+## Ekranlar (22)
 
-Karşılama, giriş, kayıt, şifre sıfırlama, gruplar, bildirimler, profil, profili düzenle, IBAN'larım, grup kur, gruba katıl, grup detayı, hesaplaşma, ödeme kaydet, harcama ekle/düzenle, harcama detayı, üyeler, davet, istatistik, bütçeler, grup ayarları ve geçmişi.
+Karşılama, giriş, kayıt, şifre sıfırlama, gruplar, bildirimler, profil, profili düzenle, IBAN'larım, grup kur, gruba katıl, grup detayı, hesaplaşma, ödeme kaydet, harcama ekle/düzenle, harcama detayı, üyeler, davet, istatistik, bütçeler, grup ayarları, grup geçmişi.
 
 ## Aşamalar
 

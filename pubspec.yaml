@@ -1,5 +1,5 @@
 name: splitpay
-description: Shared expenses for groups, settled with the fewest payments.
+description: Shared expenses for groups, settled with as few payments as possible.
 publish_to: none
 version: 1.0.0+1
 
