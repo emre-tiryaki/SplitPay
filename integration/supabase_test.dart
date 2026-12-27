@@ -125,7 +125,10 @@ void main() {
 
     await device.requestPasswordCode(emailOf('Ayse'));
     final code = await _codeFromMailbox(emailOf('Ayse'));
-    await expectLater(device.resetPassword(emailOf('Ayse'), '000000', 'new-password-1'), refuses('otp_expired'));
+    await expectLater(
+      device.resetPassword(emailOf('Ayse'), '000000', 'new-password-1'),
+      refuses('otp_expired'),
+    );
     await device.resetPassword(emailOf('Ayse'), code, 'new-password-1');
 
     final other = openRepository();
