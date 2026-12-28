@@ -1,0 +1,16 @@
+project_id = "splitpay"
+
+[db]
+major_version = 17
+
+[auth.email]
+enable_signup = true
+otp_length = 6
+
+# The app asks for the code itself, so the mail must contain it instead of a link.
+[auth.email.template.recovery]
+subject = "SplitPay şifre kodun"
+content_path = "./supabase/templates/recovery.html"
+
+[functions.get-rate]
+verify_jwt = true

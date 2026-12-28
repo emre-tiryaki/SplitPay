@@ -1,0 +1,37 @@
+name: splitpay
+description: Shared expenses for groups, settled with as few payments as possible.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.8.1
+  image_picker: ^1.1.2
+  intl: any
+  supabase_flutter: ^2.8.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Familjen Grotesk
+      fonts:
+        - asset: assets/fonts/FamiljenGrotesk_400Regular.ttf
+          weight: 400
+        - asset: assets/fonts/FamiljenGrotesk_500Medium.ttf
+          weight: 500
+        - asset: assets/fonts/FamiljenGrotesk_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/FamiljenGrotesk_700Bold.ttf
+          weight: 700
