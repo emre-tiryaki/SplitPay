@@ -139,7 +139,7 @@ flutter test tool/screenshots_test.dart --update-goldens
 
 ## Prompt Driven Development
 
-Proje promptlarla geliştirilir: önce ne istendiği ve nasıl doğrulanacağı yazılır, kod ondan çıkar. Bütün promptlar ve kuralları [prompts/](prompts/) klasöründe.
+Proje promptlarla geliştirilir: önce ne istendiği ve nasıl doğrulanacağı yazılır, kod ondan çıkar. Promptlar konu klasörlerine ayrılmıştır, her özelliğin kendi promptu vardır. Dizin ve kurallar [prompts/](prompts/README.md) içinde.
 
 ## Bilinen sınırlar
 

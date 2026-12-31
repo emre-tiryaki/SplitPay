@@ -2,23 +2,27 @@
 
 SplitPay, Prompt Driven Development (PDD) ile geliştirilir: önce prompt yazılır, kod prompttan türetilir.
 
+Her konu bir klasör, her özellik o klasörde ayrı bir prompttur. Klasörün `README.md` dosyası konunun bağlamını, ortak kısıtlarını ve prompt listesini tutar.
+
 ## Kurallar
 
 1. Her değişiklik bu klasörde bir promptla başlar. Prompt ve ondan çıkan kod aynı PR'da yer alır.
-2. Dosya adı `NN-kisa-ad.md` biçimindedir. Numara verilmiş bir prompt silinmez.
-3. Davranış değişirse ilgili prompt da güncellenir. Kod ile prompt çelişiyorsa bu bir hatadır.
-4. Her prompt şu dört bölümü taşır: **Bağlam**, **İstek**, **Kısıtlar**, **Kabul kriterleri**.
+2. Klasör adı `NN-konu`, dosya adı `NN-kisa-ad.md` biçimindedir. `06.05`, 06 numaralı klasördeki 05 numaralı prompttur. Numara verilmiş bir prompt silinmez.
+3. Bir prompt tek bir özelliği anlatır. İkinci bir özellik gerekiyorsa yeni dosya açılır ve klasörün listesine eklenir.
+4. Davranış değişirse ilgili prompt da güncellenir. Kod ile prompt çelişiyorsa bu bir hatadır.
+5. Her prompt şu dört bölümü taşır: **Bağlam**, **İstek**, **Kısıtlar**, **Kabul kriterleri**. Yalnızca `00-istekler` bu kuralın dışındadır.
+6. Prompt, klasörünün `README.md` dosyasındaki ortak kısıtlarla birlikte okunur.
 
 ## Dizin
 
-| No | Prompt | Çıktı |
-|---|---|---|
-| 00 | [İlk istek](00-ilk-istek.md) | Projenin çıkış noktası |
-| 01 | [Ürün ve kapsam](01-urun-ve-kapsam.md) | `docs/PLAN.md` |
-| 02 | [Veritabanı ve yetki](02-veritabani-ve-yetki.md) | `supabase/` |
-| 03 | [Hesap motoru](03-hesap-motoru.md) | `lib/domain/` |
-| 04 | [Tasarım sistemi](04-tasarim-sistemi.md) | `lib/ui/` |
-| 05 | [Veri katmanı](05-veri-katmani.md) | `lib/data/` |
-| 06 | [Ekranlar](06-ekranlar.md) | `lib/screens/` |
-| 07 | [Test ve CI](07-test-ve-ci.md) | `test/`, `.github/workflows/` |
-| 08 | [README ve görseller](08-readme-ve-gorseller.md) | `README.md`, `docs/screenshots/` |
+| No | Konu | Prompt sayısı | Çıktı |
+|---|---|---|---|
+| 00 | [İstekler](00-istekler/README.md) | 2 | Projenin çıkış noktası |
+| 01 | [Ürün ve kapsam](01-urun-ve-kapsam/README.md) | 5 | `docs/PLAN.md` |
+| 02 | [Veritabanı ve yetki](02-veritabani-ve-yetki/README.md) | 10 | `supabase/` |
+| 03 | [Hesap motoru](03-hesap-motoru/README.md) | 5 | `lib/domain/` |
+| 04 | [Tasarım sistemi](04-tasarim-sistemi/README.md) | 5 | `lib/ui/` |
+| 05 | [Veri katmanı](05-veri-katmani/README.md) | 7 | `lib/data/`, `lib/state.dart`, `lib/app.dart` |
+| 06 | [Ekranlar](06-ekranlar/README.md) | 13 | `lib/screens/` |
+| 07 | [Test ve CI](07-test-ve-ci/README.md) | 6 | `test/`, `integration/`, `supabase/tests/`, `.github/workflows/` |
+| 08 | [README ve görseller](08-readme-ve-gorseller/README.md) | 3 | `README.md`, `docs/` |
