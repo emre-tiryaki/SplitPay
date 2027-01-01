@@ -30,10 +30,12 @@ Repository _fresh(Ref ref) {
   return ref.watch(repositoryProvider);
 }
 
-final ledgersProvider = FutureProvider<List<Ledger>>((ref) => _fresh(ref).ledgers());
+// `autoDispose` on every read: a provider that is kept alive hands the last
+// person's data to whoever signs in next, until (or unless) theirs loads.
+final ledgersProvider = FutureProvider.autoDispose<List<Ledger>>((ref) => _fresh(ref).ledgers());
 
 /// Null once the group is gone or the user has left it.
-final ledgerProvider = Provider.family<AsyncValue<Ledger?>, String>((ref, groupId) {
+final ledgerProvider = Provider.autoDispose.family<AsyncValue<Ledger?>, String>((ref, groupId) {
   Ledger? find(List<Ledger> ledgers) => ledgers.where((ledger) => ledger.group.id == groupId).firstOrNull;
   final value = ref.watch(ledgersProvider);
   // `whenData` forgets the old value while reloading, which would reset a half-filled form.
@@ -41,9 +43,11 @@ final ledgerProvider = Provider.family<AsyncValue<Ledger?>, String>((ref, groupI
   return value.whenData(find);
 });
 
-final profileProvider = FutureProvider<Profile>((ref) => _fresh(ref).profile());
+final profileProvider = FutureProvider.autoDispose<Profile>((ref) => _fresh(ref).profile());
 
-final notificationsProvider = FutureProvider<List<AppEvent>>((ref) => _fresh(ref).notifications());
+final notificationsProvider = FutureProvider.autoDispose<List<AppEvent>>(
+  (ref) => _fresh(ref).notifications(),
+);
 
 final historyProvider = FutureProvider.autoDispose.family<List<AppEvent>, String>(
   (ref, groupId) => _fresh(ref).history(groupId),
