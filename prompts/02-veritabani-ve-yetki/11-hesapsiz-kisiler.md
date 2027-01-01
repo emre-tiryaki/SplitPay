@@ -9,7 +9,7 @@ Gruba yalnızca adıyla kişi ekleyen ve adını değiştiren RPC'leri yaz. Grup
 ## Kısıtlar
 - Hesapsız kişi, `auth.users` kaydı olmayan bir profildir ve tek bir gruba aittir. Harcama, pay ve ödeme tabloları değişmez.
 - Yazma yetkisi olan herkes ekler. Adı sahip ve yönetici değiştirir, çıkarma kuralları üyelerle aynıdır.
-- Aynı grupta iki kişi aynı adı taşıyamaz (`name_taken`). Büyük küçük harf fark etmez.
+- Hesapsız kişi eklenirken veya adı değişirken, gruptaki başka birinin adı verilemez (`name_taken`). Büyük küçük harf fark etmez. Hesabı olan biri gruba katılırken veya kendi adını değiştirirken ad denetlenmez. Adlar çakışırsa sahip veya yönetici hesapsız kişinin adını değiştirir.
 - Hesapsız kişiye rol verilemez, sahiplik devredilemez, bildirim yazılmaz.
 - Hesapsız kişinin ödemesini yazma yetkisi olan herkes kaydeder. Alıcının hesabı varsa onun onayı beklenir, yoksa ödeme hemen işlenir.
 - Hesabı olan birinin hesapsız kişiye ödeme yaptığını yalnızca ödeyen bildirir.
