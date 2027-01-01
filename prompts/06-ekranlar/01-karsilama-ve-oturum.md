@@ -7,7 +7,7 @@ Kullanıcı uygulamanın ne yaptığını hesap açmadan önce anlamalı.
 Karşılama, giriş, kayıt ve şifre sıfırlama ekranlarını yaz. Karşılamada üçe bölünen bir adisyon göster.
 
 ## Kısıtlar
-- Demo modunda karşılamada tek eylem "Demoyu aç"tır.
+- Karşılama, arkadaşların hesap açmasının gerekmediğini söyler.
 - Şifre en az 8 karakterdir. Sıfırlama, e-postayla gelen tek kullanımlık kodla yapılır.
 - Sıfırlama ekranı, adresin kayıtlı olup olmadığını söylemez.
 

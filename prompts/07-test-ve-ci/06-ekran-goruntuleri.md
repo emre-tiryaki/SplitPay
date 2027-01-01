@@ -4,7 +4,7 @@
 Elle alınan görüntüler uygulama değişince eskir.
 
 ## İstek
-Ekran görüntülerini demo verisiyle widget testinden üret.
+Ekran görüntülerini testlerin örnek verisiyle widget testinden üret.
 
 ## Kısıtlar
 - Elle ekran görüntüsü alınmaz.

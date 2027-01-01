@@ -167,7 +167,9 @@ class SettlementApproval extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  '${sender.name} sana ${formatMoney(settlement.amount, ledger.group.currency)} gönderdiğini söylüyor.',
+                  sender.isGuest
+                      ? '${sender.name} adına sana ${formatMoney(settlement.amount, ledger.group.currency)} ödendiği bildirildi.'
+                      : '${sender.name} sana ${formatMoney(settlement.amount, ledger.group.currency)} gönderdiğini söylüyor.',
                   style: context.text.titleSmall,
                 ),
               ),

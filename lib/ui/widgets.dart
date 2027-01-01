@@ -9,6 +9,9 @@ import '../domain/money.dart';
 import '../state.dart';
 import 'theme.dart';
 
+/// Mirrors the check on `profiles.full_name`.
+const maxNameLength = 60;
+
 const pagePadding = EdgeInsets.fromLTRB(20, 8, 20, 32);
 
 String formatDay(DateTime date) => DateFormat('d MMMM', 'tr_TR').format(date);
@@ -84,6 +87,79 @@ Future<bool> confirm(
       ),
     ) ??
     false;
+
+/// Asks for a person's name. Null when cancelled.
+Future<String?> askName(
+  BuildContext context, {
+  required String title,
+  required String action,
+  String initial = '',
+}) => showDialog<String>(
+  context: context,
+  builder: (_) => _NameDialog(title: title, action: action, initial: initial),
+);
+
+/// Asks for a name and adds that person to the group. Null when cancelled or refused.
+Future<String?> addGuest(BuildContext context, WidgetRef ref, String groupId) async {
+  final name = await askName(context, title: 'Kişi ekle', action: 'Ekle');
+  if (name == null || !context.mounted) return null;
+  try {
+    return await ref.read(repositoryProvider).addGuest(groupId, name);
+  } on Exception catch (error) {
+    if (context.mounted) showMessage(context, errorText(error));
+    return null;
+  }
+}
+
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.title, required this.action, required this.initial});
+
+  final String title;
+  final String action;
+  final String initial;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final _name = TextEditingController(text: widget.initial);
+  String? _problem;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final name = _name.text.trim();
+    name.isEmpty ? setState(() => _problem = 'Bir ad yaz.') : Navigator.pop(context, name);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: TextField(
+      key: const Key('person-name'),
+      controller: _name,
+      autofocus: true,
+      maxLength: maxNameLength,
+      textCapitalization: TextCapitalization.words,
+      decoration: InputDecoration(
+        labelText: 'Ad',
+        helperText: 'Hesap açması gerekmez.',
+        errorText: _problem,
+        counterText: '',
+      ),
+      onSubmitted: (_) => _submit(),
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+      FilledButton(onPressed: _submit, child: Text(widget.action)),
+    ],
+  );
+}
 
 enum ActionStyle { filled, outlined, text }
 

@@ -79,6 +79,7 @@ class Member {
     required this.color,
     required this.role,
     this.active = true,
+    this.isGuest = false,
   });
 
   Member.fromJson(Json json)
@@ -88,6 +89,7 @@ class Member {
         color: json['profiles']['color'],
         role: GroupRole.values.byName(json['role']),
         active: json['left_at'] == null,
+        isGuest: json['profiles']['guest_of'] != null,
       );
 
   final String userId;
@@ -97,6 +99,9 @@ class Member {
 
   /// False once the person has left; kept so old expenses still show a name.
   final bool active;
+
+  /// Has only a name, no account. Cannot sign in, approve payments or hold a role.
+  final bool isGuest;
 }
 
 class Share {

@@ -14,9 +14,10 @@ Roller grup bazındadır. Aynı kişi bir grupta sahip, başka bir grupta izleyi
 | Harcama ekleme, yorum yazma | ✓ | ✓ | ✓ | |
 | Kendi harcamasını düzenleme ve silme | ✓ | ✓ | ✓ | |
 | Başkasının harcamasını düzenleme ve silme | ✓ | ✓ | | |
-| Ödeme kaydetme (taraf olduğu) | ✓ | ✓ | ✓ | |
+| Ödeme kaydetme (taraf olduğu veya hesapsız kişinin yaptığı) | ✓ | ✓ | ✓ | |
+| Adıyla hesapsız kişi ekleme | ✓ | ✓ | ✓ | |
 | Ödemeyi onaylama | alıcı | alıcı | alıcı | |
-| Davet, bütçe, grup adı | ✓ | ✓ | | |
+| Davet, bütçe, grup adı, hesapsız kişinin adı | ✓ | ✓ | | |
 | Üye ↔ izleyici rolü değiştirme | ✓ | ✓ | | |
 | Yönetici atama, sahipliği devretme, grubu silme | ✓ | | | |
 
@@ -29,12 +30,13 @@ Roller grup bazındadır. Aynı kişi bir grupta sahip, başka bir grupta izleyi
 5. Ödemeyi borçlu kaydederse alıcının onayı beklenir. Alıcı kaydederse doğrudan onaylanır. Yalnızca onaylı ödemeler bakiyeyi değiştirir.
 6. Bakiyesi sıfır olmayan veya bekleyen ödemesi olan üye gruptan ayrılamaz.
 7. Grubun para birimi kurulduktan sonra değişmez.
+8. Gruba hesabı olmayan kişiler adlarıyla eklenebilir. Harcama ve bölüşümde üyelerden farkları yoktur, ama rolleri yoktur ve ödeme onaylayamazlar. Onlara yapılan ödeme hemen işlenir.
 
 ## Tablolar (16)
 
 | Tablo | Görevi |
 |---|---|
-| `profiles` | Kullanıcı adı ve avatar rengi |
+| `profiles` | Kullanıcıların ve hesapsız kişilerin adı ve avatar rengi |
 | `currencies` | Desteklenen para birimleri |
 | `categories` | Harcama kategorileri |
 | `exchange_rates` | Frankfurter'dan alınan günlük kurlar |
@@ -66,7 +68,7 @@ Karşılama, giriş, kayıt, şifre sıfırlama, gruplar, bildirimler, profil, p
 ## Kapsam dışı
 
 - Uygulama içinden para transferi
-- Hesabı olmayan kişileri gruba ekleme
+- Hesapsız kişinin kaydını sonradan açılan bir hesaba bağlama
 - Tekrarlayan harcamalar ve push bildirimi
 - Birden fazla kişinin ödediği tek harcama
 - Çevrimdışı yazma

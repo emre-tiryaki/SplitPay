@@ -89,8 +89,10 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
-      - run: flutter build apk --release
+      - run: >-
+          flutter build apk --release
+          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }} --dart-define=SUPABASE_KEY=${{ vars.SUPABASE_KEY }}
       - uses: actions/upload-artifact@v4
         with:
-          name: splitpay-demo-apk
+          name: splitpay-apk
           path: build/app/outputs/flutter-apk/app-release.apk

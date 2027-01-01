@@ -4,7 +4,7 @@
 Borçlunun ödeme yapabilmesi için alıcının IBAN'ı gerekir.
 
 ## İstek
-Profil, profil düzenleme ve IBAN ekranlarını yaz. Demo modunda kişi değiştirme burada olsun.
+Profil, profil düzenleme ve IBAN ekranlarını yaz.
 
 ## Kısıtlar
 - Hatalı IBAN kaydedilmez, neyin kontrol edileceği söylenir.

@@ -1,26 +1,26 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import '../domain/balances.dart';
-import '../domain/models.dart';
-import '../domain/split.dart';
-import 'repository.dart';
+import 'package:splitpay/domain/balances.dart';
+import 'package:splitpay/domain/models.dart';
+import 'package:splitpay/domain/split.dart';
+import 'package:splitpay/data/repository.dart';
 
-/// In-memory data for trying the app without a backend, and for tests.
+/// In-memory backend with sample data, for widget tests and screenshots.
 ///
 /// Applies the same rules as `supabase/migrations`; when a rule changes there,
-/// it changes here too. Nothing survives a restart.
-class DemoRepository implements Repository {
-  DemoRepository._(this._now);
+/// it changes here too.
+class FakeRepository implements Repository {
+  FakeRepository._(this._now);
 
-  static Future<DemoRepository> create({DateTime Function() now = DateTime.now}) async {
-    final repository = DemoRepository._(now);
+  static Future<FakeRepository> create({DateTime Function() now = DateTime.now}) async {
+    final repository = FakeRepository._(now);
     await repository._seed();
     repository._now = now;
     return repository;
   }
 
-  /// Example rates in lira. The real app reads daily rates.
+  /// Example rates in lira.
   static const _liraRates = {'TRY': 1.0, 'EUR': 50.0, 'USD': 43.0, 'GBP': 57.0, 'CHF': 53.0};
 
   DateTime Function() _now;
@@ -28,10 +28,14 @@ class DemoRepository implements Repository {
   final _changes = StreamController<void>.broadcast();
 
   final _people = <String, ({String name, int color})>{};
+
+  /// Ids in [_people] that have no account.
+  final _guests = <String>{};
   final _groups = <String, Group>{};
   final _members = <String, List<Member>>{};
   final _expenses = <String, List<Expense>>{};
   final _settlements = <String, List<Settlement>>{};
+  final _recordedBy = <String, String>{};
   final _budgets = <String, Map<String, int>>{};
   final _comments = <String, List<Comment>>{};
   final _receipts = <String, Uint8List>{};
@@ -44,9 +48,6 @@ class DemoRepository implements Repository {
   int _nextId = 0;
 
   @override
-  bool get isDemo => true;
-
-  @override
   String? get currentUserId => _userId;
 
   @override
@@ -55,28 +56,34 @@ class DemoRepository implements Repository {
   @override
   Stream<void> get changes => _changes.stream;
 
-  /// Ids and names of everyone in the sample data.
-  Map<String, String> get people => _people.map((id, person) => MapEntry(id, person.name));
-
-  /// Switches the acting person. The demo starts as `deniz`.
+  /// Switches the acting person.
   void actAs(String? userId) {
     _userId = userId;
     _authChanges.add(userId);
   }
 
+  /// Everyone in the sample data signs in as `<id>@example.com`, with any password.
   @override
-  Future<void> signIn(String email, String password) async => throw const AppException('demo_auth');
+  Future<void> signIn(String email, String password) async {
+    final id = email.split('@').first;
+    if (!_people.containsKey(id) || _guests.contains(id)) _refuse('invalid_credentials');
+    actAs(id);
+  }
 
   @override
-  Future<bool> signUp(String name, String email, String password) async =>
-      throw const AppException('demo_auth');
+  Future<bool> signUp(String name, String email, String password) async {
+    final id = email.split('@').first;
+    if (_people.containsKey(id)) _refuse('user_already_exists');
+    _people[id] = (name: name, color: 0);
+    actAs(id);
+    return true;
+  }
 
   @override
-  Future<void> requestPasswordCode(String email) async => throw const AppException('demo_auth');
+  Future<void> requestPasswordCode(String email) async {}
 
   @override
-  Future<void> resetPassword(String email, String code, String newPassword) async =>
-      throw const AppException('demo_auth');
+  Future<void> resetPassword(String email, String code, String newPassword) => signIn(email, newPassword);
 
   @override
   Future<void> signOut() async => actAs(null);
@@ -106,6 +113,7 @@ class DemoRepository implements Repository {
           color: _people[member.userId]!.color,
           role: member.role,
           active: member.active,
+          isGuest: _guests.contains(member.userId),
         ),
     ]..sort((a, b) => a.role.index.compareTo(b.role.index)),
     expenses: [..._expenses[groupId]!]..sort(Ledger.newestFirst),
@@ -138,7 +146,7 @@ class DemoRepository implements Repository {
     );
     _history[groupId]!.insert(0, event(unread: false));
     for (final userId in notify.toSet()) {
-      if (userId == actor || _active(groupId, userId) == null) continue;
+      if (userId == actor || _guests.contains(userId) || _active(groupId, userId) == null) continue;
       _inbox.putIfAbsent(userId, () => []).insert(0, event(unread: true));
     }
     _changes.add(null);
@@ -166,7 +174,7 @@ class DemoRepository implements Repository {
   @override
   Future<Profile> profile() async {
     final person = _people[_userId!]!;
-    return Profile(id: _userId!, name: person.name, color: person.color, email: 'demo@example.com');
+    return Profile(id: _userId!, name: person.name, color: person.color, email: '$_userId@example.com');
   }
 
   @override
@@ -199,9 +207,22 @@ class DemoRepository implements Repository {
   ];
 
   @override
-  Future<String> createGroup(String name, String icon, String currency) async {
+  Future<String> createGroup(
+    String name,
+    String icon,
+    String currency, {
+    List<String> guests = const [],
+  }) async {
     final id = _id('group');
     _addGroup(Group(id: id, name: name, icon: icon, currency: currency), {_userId!: GroupRole.owner});
+    try {
+      for (final guest in guests) {
+        _insertGuest(id, guest);
+      }
+    } on AppException {
+      _groups.remove(id);
+      rethrow;
+    }
     _log(id, EventKind.groupCreated, subject: name);
     return id;
   }
@@ -264,6 +285,47 @@ class DemoRepository implements Repository {
     return invite.groupId;
   }
 
+  void _requireFreeName(String groupId, String name, {String? except}) {
+    final taken = _members[groupId]!.any(
+      (member) =>
+          member.active &&
+          member.userId != except &&
+          _people[member.userId]!.name.trim().toLowerCase() == name.trim().toLowerCase(),
+    );
+    if (taken) _refuse('name_taken');
+  }
+
+  String _insertGuest(String groupId, String name) {
+    _requireFreeName(groupId, name);
+    final id = _id('guest');
+    _people[id] = (name: name.trim(), color: _nextId % 8);
+    _guests.add(id);
+    _members[groupId]!.add(Member(userId: id, name: '', color: 0, role: GroupRole.member));
+    return id;
+  }
+
+  @override
+  Future<String> addGuest(String groupId, String name) async {
+    if (!_role(groupId).canWrite) _refuse();
+    final id = _insertGuest(groupId, name);
+    _log(
+      groupId,
+      EventKind.memberJoined,
+      subject: name.trim(),
+      notify: _members[groupId]!.map((member) => member.userId),
+    );
+    return id;
+  }
+
+  @override
+  Future<void> renameGuest(String groupId, String userId, String name) async {
+    _requireManager(groupId);
+    if (_active(groupId, userId) == null || !_guests.contains(userId)) _refuse();
+    _requireFreeName(groupId, name, except: userId);
+    _people[userId] = (name: name.trim(), color: _people[userId]!.color);
+    _changes.add(null);
+  }
+
   void _replaceMember(String groupId, String userId, {GroupRole? role, bool active = true}) {
     final members = _members[groupId]!;
     final index = members.indexWhere((member) => member.userId == userId);
@@ -279,7 +341,9 @@ class DemoRepository implements Repository {
   @override
   Future<void> setRole(String groupId, String userId, GroupRole role) async {
     final target = _active(groupId, userId) ?? _refuse();
-    if (userId == _userId || !_role(groupId).canChangeRole(target.role, role)) _refuse();
+    if (userId == _userId || _guests.contains(userId) || !_role(groupId).canChangeRole(target.role, role)) {
+      _refuse();
+    }
     if (role == GroupRole.owner) _replaceMember(groupId, _userId!, role: GroupRole.admin);
     _replaceMember(groupId, userId, role: role);
     _log(groupId, EventKind.roleChanged, subject: _people[userId]!.name, notify: [userId]);
@@ -438,12 +502,15 @@ class DemoRepository implements Repository {
     required String to,
     required int amount,
   }) async {
-    if (!_role(groupId).canWrite || from == to || (_userId != from && _userId != to)) _refuse();
+    if (!_role(groupId).canWrite || from == to) _refuse();
+    if (_userId != from && _userId != to && !_guests.contains(from)) _refuse();
     if (_active(groupId, from) == null || _active(groupId, to) == null) _refuse('not_a_member');
-    final confirmed = _userId == to;
+    final confirmed = _userId == to || _guests.contains(to);
+    final id = _id('settlement');
+    _recordedBy[id] = _userId!;
     _settlements[groupId]!.add(
       Settlement(
-        id: _id('settlement'),
+        id: id,
         from: from,
         to: to,
         amount: amount,
@@ -454,6 +521,9 @@ class DemoRepository implements Repository {
     _log(
       groupId,
       confirmed ? EventKind.settlementConfirmed : EventKind.settlementRequested,
+      subject: _guests.contains(from) || _guests.contains(to)
+          ? '${_people[from]!.name} → ${_people[to]!.name}'
+          : '',
       amount: amount,
       currency: _groups[groupId]!.currency,
       notify: [from, to],
@@ -481,7 +551,7 @@ class DemoRepository implements Repository {
         accept ? EventKind.settlementConfirmed : EventKind.settlementRejected,
         amount: old.amount,
         currency: _groups[groupId]!.currency,
-        notify: [old.from],
+        notify: [old.from, _recordedBy[old.id]!],
       );
       return;
     }
@@ -609,9 +679,11 @@ class DemoRepository implements Repository {
       'zeynep': GroupRole.viewer,
     });
     const crew = ['deniz', 'mert', 'elif', 'can'];
+    _userId = 'deniz';
+    final ali = await addGuest(trip, 'Ali');
     await spend(trip, 'mert', 5, 'Bungalov, 2 gece', 'lodging', 1240000, crew);
     await spend(trip, 'can', 5, 'Benzin', 'transport', 185000, crew);
-    await spend(trip, 'elif', 4, 'Kahvaltılık', 'groceries', 112450, crew);
+    await spend(trip, 'elif', 4, 'Kahvaltılık', 'groceries', 112450, [...crew, ali]);
     final tour = await spend(
       trip,
       'deniz',

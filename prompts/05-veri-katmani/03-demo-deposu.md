@@ -1,16 +1,16 @@
-# 05.03 · Demo deposu
+# 05.03 · Sahte depo
 
 ## Bağlam
-Uygulamayı inceleyen kişi hesap açmadan bütün rolleri deneyebilmeli.
+Uygulama yalnızca gerçek sunucuyla çalışır, demo modu yoktur. Ekran testleri ve ekran görüntüleri ise sunucusuz ve sabit veriyle koşmalı.
 
 ## İstek
-Örnek veriyi bellekte tutan `DemoRepository` sınıfını yaz.
+Örnek veriyi bellekte tutan `FakeRepository` sınıfını `test/` altında yaz.
 
 ## Kısıtlar
 - `supabase/migrations` içindeki yetki ve iş kurallarını aynen uygular.
 - Örnek veri depo metotlarıyla üretilir, böylece kurallara o da uyar.
-- Profil ekranından başka bir kişiye geçilebilir. Roller ve ödeme onayı tek cihazda denenir.
+- Testler istedikleri kişi olarak davranabilir.
 - Örnek IBAN'lar gerçek bir hesaba ait olamaz.
 
 ## Kabul kriterleri
-- Uygulama kapanınca değişiklikler siliniyor ve kullanıcı bunu önceden biliyor.
+- `lib/` içinde örnek veri veya demo seçeneği yok.

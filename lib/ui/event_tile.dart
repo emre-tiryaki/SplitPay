@@ -9,7 +9,8 @@ String _describe(AppEvent event) {
   final amount = event.amount == null ? '' : formatMoney(event.amount!, event.currency!);
   return switch (event.kind) {
     EventKind.groupCreated => 'grubu kurdu',
-    EventKind.memberJoined => 'gruba katıldı',
+    EventKind.memberJoined =>
+      event.subject.isEmpty ? 'gruba katıldı' : '${event.subject} kişisini gruba ekledi',
     EventKind.memberLeft =>
       event.subject == event.actorName ? 'gruptan ayrıldı' : '${event.subject} kişisini gruptan çıkardı',
     EventKind.roleChanged => '${event.subject} kişisinin rolünü değiştirdi',
@@ -17,6 +18,9 @@ String _describe(AppEvent event) {
     EventKind.expenseUpdated => '“${event.subject}” harcamasını düzenledi, $amount',
     EventKind.expenseDeleted => '“${event.subject}” harcamasını sildi, $amount',
     EventKind.commentAdded => '“${event.subject}” harcamasına yorum yazdı',
+    // Payments of people without an account carry both names.
+    EventKind.settlementRequested || EventKind.settlementConfirmed when event.subject.isNotEmpty =>
+      '$amount ödemeyi kaydetti: ${event.subject}',
     EventKind.settlementRequested => '$amount ödediğini bildirdi',
     EventKind.settlementConfirmed => '$amount aldığını onayladı',
     EventKind.settlementRejected => '$amount ödemeyi almadığını bildirdi',

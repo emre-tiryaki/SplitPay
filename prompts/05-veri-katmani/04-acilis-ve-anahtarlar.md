@@ -1,14 +1,14 @@
 # 05.04 · Açılış ve anahtarlar
 
 ## Bağlam
-Hangi deponun açılacağı derleme anında belli olur.
+Hangi sunucuya bağlanılacağı derleme anında belli olur.
 
 ## İstek
-`SUPABASE_URL` ve `SUPABASE_KEY` `--dart-define` ile verilmişse Supabase'i, verilmemişse demoyu aç.
+`SUPABASE_URL` ve `SUPABASE_KEY` değerlerini `--dart-define` ile al ve Supabase'e bağlan. CI bu değerleri repo değişkenlerinden okusun.
 
 ## Kısıtlar
 - Anahtarlar repoya girmez. Repoda yalnızca örnek ayar dosyası bulunur.
 - `service_role` anahtarı uygulamaya konmaz.
 
 ## Kabul kriterleri
-- Uygulama anahtarsız açılıyor ve demo modunda olduğunu söylüyor.
+- Anahtarsız derlenen uygulama örnek veri göstermiyor, neyin eksik olduğunu söylüyor.

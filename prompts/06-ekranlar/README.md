@@ -28,3 +28,4 @@ Bu klasördeki bütün promptlar için geçerlidir.
 | 06.11 | [Grup ayarları ve geçmiş](11-grup-ayarlari-ve-gecmis.md) | `lib/screens/group_settings.dart`, `lib/screens/history.dart` |
 | 06.12 | [Bildirimler](12-bildirimler.md) | `lib/screens/home.dart`, `lib/ui/event_tile.dart` |
 | 06.13 | [Profil ve IBAN](13-profil-ve-iban.md) | `lib/screens/profile.dart` |
+| 06.14 | [Hesapsız kişiler](14-hesapsiz-kisiler.md) | `lib/screens/group_start.dart`, `lib/screens/expense_form.dart`, `lib/screens/members.dart`, `lib/screens/settle.dart` |

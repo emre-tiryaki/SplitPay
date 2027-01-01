@@ -1,10 +1,10 @@
 # 08.02 · Kurulum ve test
 
 ## Bağlam
-Demo için hiçbir hesap gerekmez, Supabase kurulumu ise birkaç adım ister.
+Uygulama bir Supabase projesi ister, kurulumu birkaç adımdır.
 
 ## İstek
-Önce demo kurulumunu, sonra Supabase kurulumunu ve test komutlarını yaz.
+Supabase kurulumunu, uygulamayı başlatmayı ve test komutlarını yaz.
 
 ## Kısıtlar
 - Gizli anahtarların nereye yazılacağı ve nereye yazılmayacağı belirtilir.

@@ -17,12 +17,12 @@ Her konu bir klasör, her özellik o klasörde ayrı bir prompttur. Klasörün `
 
 | No | Konu | Prompt sayısı | Çıktı |
 |---|---|---|---|
-| 00 | [İstekler](00-istekler/README.md) | 2 | Projenin çıkış noktası |
+| 00 | [İstekler](00-istekler/README.md) | 3 | Projenin çıkış noktası |
 | 01 | [Ürün ve kapsam](01-urun-ve-kapsam/README.md) | 5 | `docs/PLAN.md` |
-| 02 | [Veritabanı ve yetki](02-veritabani-ve-yetki/README.md) | 10 | `supabase/` |
+| 02 | [Veritabanı ve yetki](02-veritabani-ve-yetki/README.md) | 11 | `supabase/` |
 | 03 | [Hesap motoru](03-hesap-motoru/README.md) | 5 | `lib/domain/` |
 | 04 | [Tasarım sistemi](04-tasarim-sistemi/README.md) | 5 | `lib/ui/` |
 | 05 | [Veri katmanı](05-veri-katmani/README.md) | 7 | `lib/data/`, `lib/state.dart`, `lib/app.dart` |
-| 06 | [Ekranlar](06-ekranlar/README.md) | 13 | `lib/screens/` |
+| 06 | [Ekranlar](06-ekranlar/README.md) | 14 | `lib/screens/` |
 | 07 | [Test ve CI](07-test-ve-ci/README.md) | 6 | `test/`, `integration/`, `supabase/tests/`, `.github/workflows/` |
 | 08 | [README ve görseller](08-readme-ve-gorseller/README.md) | 3 | `README.md`, `docs/` |

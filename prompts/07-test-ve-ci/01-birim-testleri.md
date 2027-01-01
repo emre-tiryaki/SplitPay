@@ -1,10 +1,10 @@
 # 07.01 · Birim testleri
 
 ## Bağlam
-Hesap motoru ve demo deposu arayüz olmadan test edilebilir.
+Hesap motoru ve sahte depo arayüz olmadan test edilebilir.
 
 ## İstek
-Bölüşüm, sadeleştirme, para biçimi ve demo deposundaki yetki kuralları için test yaz.
+Bölüşüm, sadeleştirme, para biçimi ve sahte depodaki yetki kuralları için test yaz.
 
 ## Kısıtlar
 - Rastgele testler sabit tohum kullanır, böylece hata tekrar üretilebilir.
