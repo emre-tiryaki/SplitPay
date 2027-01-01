@@ -2,17 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../data/demo_repository.dart';
 import '../state.dart';
 import '../ui/slip.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 
-class WelcomeScreen extends ConsumerWidget {
+class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+  Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
@@ -48,24 +47,17 @@ class WelcomeScreen extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: switch (ref.watch(repositoryProvider)) {
-          final DemoRepository demo => [
-            FilledButton(onPressed: () => demo.actAs('deniz'), child: const Text('Demoyu aç')),
-            const SizedBox(height: 12),
-            Text(
-              'Demo modundasın. Örnek verilerle çalışırsın, uygulama kapanınca değişiklikler silinir.',
-              style: context.text.bodySmall?.copyWith(color: context.scheme.onSurfaceVariant),
-            ),
-          ],
-          _ => [
-            FilledButton(
-              onPressed: () => context.go('/welcome/register'),
-              child: const Text('Hesap oluştur'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(onPressed: () => context.go('/welcome/login'), child: const Text('Giriş yap')),
-          ],
-        },
+        children: [
+          FilledButton(onPressed: () => context.go('/welcome/register'), child: const Text('Hesap oluştur')),
+          const SizedBox(height: 12),
+          OutlinedButton(onPressed: () => context.go('/welcome/login'), child: const Text('Giriş yap')),
+          const SizedBox(height: 12),
+          Text(
+            'Hesap yalnızca sana gerekir. Arkadaşlarını adlarını yazarak ekleyebilirsin.',
+            textAlign: TextAlign.center,
+            style: context.text.bodySmall?.copyWith(color: context.scheme.onSurfaceVariant),
+          ),
+        ],
       ),
     ),
   );
@@ -239,7 +231,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         const SizedBox(height: 8),
         TextFormField(
           controller: _name,
-          maxLength: 60,
+          maxLength: maxNameLength,
           textCapitalization: TextCapitalization.words,
           autofillHints: const [AutofillHints.name],
           decoration: const InputDecoration(

@@ -36,16 +36,15 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   late final _note = TextEditingController(text: _old?.note);
 
   /// Active members, plus anyone already on the expense who has since left.
-  late final List<Member> _people = widget.ledger.members
+  /// Read from the ledger each time, so a person added from this form shows up.
+  List<Member> get _people => widget.ledger.members
       .where(
         (member) => member.active || (_old?.shares.any((share) => share.userId == member.userId) ?? false),
       )
       .toList();
 
   /// One input per person for the modes that need a number.
-  late final Map<String, TextEditingController> _inputs = {
-    for (final person in _people) person.userId: TextEditingController(text: _oldInput(person.userId)),
-  };
+  final _inputs = <String, TextEditingController>{};
   late final Set<String> _included = _old == null
       ? {
           for (final person in _people)
@@ -84,6 +83,18 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     super.dispose();
   }
 
+  TextEditingController _inputOf(String userId) =>
+      _inputs.putIfAbsent(userId, () => TextEditingController(text: _oldInput(userId)));
+
+  Future<void> _addPerson() async {
+    final id = await addGuest(context, ref, widget.ledger.group.id);
+    if (id == null || !mounted) return;
+    setState(() {
+      _included.add(id);
+      if (_mode == SplitMode.shares) _inputOf(id).text = '1';
+    });
+  }
+
   String _oldInput(String userId) {
     final share = _old?.shares.where((share) => share.userId == userId).firstOrNull;
     if (share == null || _old!.mode == SplitMode.equal) return '';
@@ -104,8 +115,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   void _changeMode(SplitMode mode) => setState(() {
     _mode = mode;
     // Numbers mean something else in every mode, so start over with sensible ones.
-    for (final MapEntry(key: userId, value: input) in _inputs.entries) {
-      input.text = mode == SplitMode.shares && _included.contains(userId) ? '1' : '';
+    for (final Member(:userId) in _people) {
+      _inputOf(userId).text = mode == SplitMode.shares && _included.contains(userId) ? '1' : '';
     }
   });
 
@@ -114,7 +125,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
       : _people.where((person) => _weightOf(person.userId) > 0).toList();
 
   int _weightOf(String userId) {
-    final text = _inputs[userId]!.text;
+    final text = _inputOf(userId).text;
     return switch (_mode) {
       SplitMode.equal => 1,
       SplitMode.exact || SplitMode.percent => parseHundredths(text) ?? 0,
@@ -256,7 +267,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             mode: _mode,
             currency: _currency,
             included: _included.contains(person.userId),
-            input: _inputs[person.userId]!,
+            input: _inputOf(person.userId),
             share: shareOf[person.userId],
             onToggle: (value) =>
                 setState(() => value ? _included.add(person.userId) : _included.remove(person.userId)),
@@ -264,6 +275,14 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
           ),
           const Divider(),
         ],
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: _addPerson,
+            icon: const Icon(Icons.person_add_alt_outlined),
+            label: const Text('Kişi ekle'),
+          ),
+        ),
         const SizedBox(height: 20),
         TextField(
           controller: _note,

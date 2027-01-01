@@ -6,8 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:splitpay/app.dart';
-import 'package:splitpay/data/demo_repository.dart';
 import 'package:splitpay/state.dart';
+
+import 'fake_repository.dart';
 
 final testNow = DateTime(2026, 12, 27, 14);
 
@@ -23,7 +24,7 @@ Future<void> loadAppFonts() async {
   }
 }
 
-typedef TestApp = ({DemoRepository repository, GoRouter router});
+typedef TestApp = ({FakeRepository repository, GoRouter router});
 
 Future<TestApp> pumpApp(
   WidgetTester tester, {
@@ -42,7 +43,7 @@ Future<TestApp> pumpApp(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearAllTestValues);
 
-  final repository = await DemoRepository.create(now: () => testNow);
+  final repository = await FakeRepository.create(now: () => testNow);
   repository.actAs(user);
   final container = ProviderContainer(
     overrides: [

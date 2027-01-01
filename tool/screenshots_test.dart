@@ -1,4 +1,4 @@
-// Renders docs/screenshots from the demo data:
+// Renders docs/screenshots from the sample data:
 //   flutter test tool/screenshots_test.dart --update-goldens
 import 'dart:async';
 

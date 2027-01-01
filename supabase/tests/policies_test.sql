@@ -41,6 +41,10 @@ create function test.expense(p_title text, p_amount bigint, p_payer int, p_share
     '2026-12-20', 'equal', '', (select jsonb_agg(jsonb_build_object('user_id', test.uid(i::int), 'weight', 1, 'share_minor', s) order by i)
     from unnest(p_shares) with ordinality as x (s, i)))
 $$;
+create function test.cake(p_id uuid) returns uuid language sql as $$
+  select public.save_expense(p_id, test.id('party'), 'Kek', 'food', 100, 'TRY', test.uid(1), '2026-12-20', 'equal', '',
+    jsonb_build_array(jsonb_build_object('user_id', test.id('isil'), 'weight', 1, 'share_minor', 100)))
+$$;
 
 -- 1 owner, 2 admin, 3 member, 4 viewer, 5 outsider
 insert into auth.users (id, email, raw_user_meta_data)
@@ -172,10 +176,75 @@ select test.login(5); select test.ok((select count(*) from public.payment_method
 select test.fails($$select public.net_balance(test.id('group'), test.uid(1))$$, 'permission denied', 'internal functions are not exposed');
 select test.fails($$select public.log_event(test.id('group'), 'member_joined', '', null, null, '{}')$$, 'permission denied', 'events cannot be forged');
 
+-- Guests: 1 owns the group, 3 is a member, 4 a viewer
+reset role;
+select test.login(1);
+insert into test.ctx (key, id) values ('party', public.create_group('Parti', 'party', 'TRY', '{" Ali ",Veli}'));
+insert into test.ctx (key, code) values ('party-member', public.create_invite(test.id('party'), 'member')),
+  ('party-viewer', public.create_invite(test.id('party'), 'viewer'));
+select test.fails($$select public.create_group('x', 'party', 'TRY', '{Ece,ece}')$$, 'name_taken', 'guest names are unique in a group');
+select test.login(3); select public.accept_invite((select code from test.ctx where key = 'party-member'));
+select test.login(4); select public.accept_invite((select code from test.ctx where key = 'party-viewer'));
+select test.fails($$select public.add_guest(test.id('party'), 'x')$$, 'not_allowed', 'viewer cannot add guests');
+select test.login(5); select test.fails($$select public.add_guest(test.id('party'), 'x')$$, 'not_allowed', 'outsider cannot add guests');
+select test.login(3);
+insert into test.ctx (key, id) values ('zoe', public.add_guest(test.id('party'), 'Zoe'));
+insert into test.ctx (key, id) select lower(full_name), id from public.profiles where full_name in ('Ali', 'Veli');
+select test.fails($$select public.add_guest(test.id('party'), ' ALI ')$$, 'name_taken', 'an active name cannot be added twice');
+select test.fails($$select public.create_group('x', 'party', 'TRY', '{Işıl,IŞIL}')$$, 'name_taken', 'dotless i matches its capital');
+select test.fails($$select public.create_group('x', 'party', 'TRY', '{İpek,ipek}')$$, 'name_taken', 'dotted i matches its capital');
+select test.fails($$select public.add_guest(test.id('party'), ' ')$$, 'check', 'a guest needs a name');
+select test.fails($$select public.rename_guest(test.id('party'), test.id('ali'), 'x')$$, 'not_allowed', 'member cannot rename guests');
+select test.fails($$select public.record_settlement(test.id('party'), test.uid(1), test.id('ali'), 100)$$, 'not_allowed',
+  'nobody can claim that another account paid a guest');
+-- Ali paid 300 for Ali, 1 and 3
+select public.save_expense(null, test.id('party'), 'Pasta', 'food', 300, 'TRY', test.id('ali'), '2026-12-20', 'equal', '',
+  jsonb_build_array(
+    jsonb_build_object('user_id', test.id('ali'), 'weight', 1, 'share_minor', 100),
+    jsonb_build_object('user_id', test.uid(1), 'weight', 1, 'share_minor', 100),
+    jsonb_build_object('user_id', test.uid(3), 'weight', 1, 'share_minor', 100)));
+select public.record_settlement(test.id('party'), test.uid(3), test.id('ali'), 100);
+select public.record_settlement(test.id('party'), test.id('veli'), test.id('zoe'), 50);
+select test.ok((select count(*) = 2 from public.settlements where group_id = test.id('party') and status = 'confirmed'),
+  'a payment to a guest counts at once');
+insert into test.ctx (key, id) values ('guest-pay', public.record_settlement(test.id('party'), test.id('veli'), test.uid(1), 50));
+select test.ok((select status = 'pending' from public.settlements where id = test.id('guest-pay')), 'a guest''s payment still needs the receiver');
+select test.fails($$select public.decide_settlement(test.id('guest-pay'), true)$$, 'not_allowed', 'the recorder cannot approve it');
+select test.login(1);
+select test.ok((select count(*) = 1 from public.notifications where subject = 'Veli → User 1'), 'a guest''s payment names both sides');
+select public.decide_settlement(test.id('guest-pay'), false);
+select test.fails($$select public.set_member_role(test.id('party'), test.id('ali'), 'owner')$$, 'not_allowed', 'a guest cannot own a group');
+select test.fails($$select public.remove_member(test.id('party'), test.id('ali'))$$, 'balance_not_zero', 'a guest cannot be removed with a balance');
+select public.rename_guest(test.id('party'), test.id('ali'), 'Ali K.');
+select test.fails($$select public.rename_guest(test.id('party'), test.uid(3), 'x')$$, 'not_allowed', 'people with an account cannot be renamed');
+select test.fails($$select public.rename_guest(test.id('party'), test.id('veli'), 'ali k.')$$, 'name_taken', 'a rename cannot take a name in use');
+select test.fails($$select public.insert_guest(test.id('party'), 'x')$$, 'permission denied', 'the unchecked insert is not exposed');
+-- Işıl owes 1 for an old expense, pays and leaves
+insert into test.ctx (key, id) values ('isil', public.add_guest(test.id('party'), 'Işıl'));
+insert into test.ctx (key, id) values ('cake', test.cake(null));
+select public.record_settlement(test.id('party'), test.id('isil'), test.uid(1), 100);
+select public.remove_member(test.id('party'), test.id('isil'));
+select test.fails($$select test.cake(test.id('cake'))$$, 'member_left', 'an expense of a guest who left is locked');
+select test.ok(public.add_guest(test.id('party'), 'IŞIL') = test.id('isil'), 'a guest who left comes back as the same person');
+select test.ok(test.cake(test.id('cake')) = test.id('cake'), 'their old expense can be edited again');
+select test.login(3);
+select test.ok((select count(*) = 1 from public.notifications where group_id = test.id('party') and kind = 'settlement_rejected'
+  and subject = 'Veli → User 1'), 'the recorder learns whose payment was rejected');
+reset role;
+select test.ok((select count(*) from public.notifications n join public.profiles p on p.id = n.user_id where p.guest_of is not null) = 0,
+  'guests get no notifications');
+select test.login(1);
+select test.ok(test.affected($$delete from public.groups where id = test.id('party')$$) = 1, 'a group with guests can be deleted');
+reset role;
+select test.ok((select count(*) from public.profiles where guest_of is not null) = 0, 'guests go with their group');
+delete from auth.users where id = test.uid(5);
+select test.ok(not exists (select 1 from public.profiles where id = test.uid(5)), 'deleting an account deletes its profile');
+
 reset role;
 set local role anon;
 select test.fails($$select * from public.groups$$, 'permission denied', 'anon has no table access');
 select test.fails($$select public.accept_invite('x')$$, 'permission denied', 'anon cannot call RPCs');
+select test.fails($$select public.add_guest(gen_random_uuid(), 'x')$$, 'permission denied', 'anon cannot add guests');
 reset role;
 select test.ok((select count(*) from pg_tables where schemaname = 'public' and not rowsecurity) = 0, 'RLS is on for every table');
 select test.ok((select count(*) from pg_tables where schemaname = 'public') = 16, 'table count matches the plan');

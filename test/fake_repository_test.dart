@@ -1,18 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:splitpay/data/demo_repository.dart';
 import 'package:splitpay/data/repository.dart';
 import 'package:splitpay/domain/balances.dart';
 import 'package:splitpay/domain/models.dart';
 
+import 'fake_repository.dart';
 import 'support.dart';
 
 const trip = 'group-trip';
 
 void main() {
-  late DemoRepository repository;
+  late FakeRepository repository;
 
   setUp(() async {
-    repository = await DemoRepository.create(now: () => testNow);
+    repository = await FakeRepository.create(now: () => testNow);
     repository.actAs('deniz');
   });
 
@@ -118,6 +118,85 @@ void main() {
     await repository.setRole(trip, 'mert', GroupRole.owner);
     expect((await ledger()).member('deniz').role, GroupRole.admin);
     expect((await ledger()).member('mert').role, GroupRole.owner);
+  });
+
+  test('people without an account join by name', () async {
+    repository.actAs('elif');
+    final id = await repository.addGuest(trip, ' Oya ');
+    expect((await ledger()).member(id).name, 'Oya');
+    expect((await ledger()).member(id).isGuest, isTrue);
+    await expectLater(repository.addGuest(trip, 'OYA'), refuses('name_taken'));
+    await expectLater(repository.renameGuest(trip, id, 'x'), refuses('not_allowed'));
+    await expectLater(
+      repository.createGroup('x', 'group', 'TRY', guests: ['Ece', 'ece']),
+      refuses('name_taken'),
+    );
+
+    repository.actAs('zeynep');
+    await expectLater(repository.addGuest(trip, 'x'), refuses('not_allowed'));
+
+    repository.actAs('deniz');
+    await expectLater(repository.setRole(trip, id, GroupRole.owner), refuses('not_allowed'));
+    await expectLater(repository.renameGuest(trip, 'mert', 'x'), refuses('not_allowed'));
+    await expectLater(repository.renameGuest(trip, id, 'ali'), refuses('name_taken'));
+    await repository.renameGuest(trip, id, 'Oya K.');
+    await repository.removeMember(trip, id);
+    await repository.addGuest(trip, 'Oya K.');
+    await expectLater(
+      repository.createGroup('x', 'group', 'TRY', guests: ['Işıl', 'IŞIL']),
+      refuses('name_taken'),
+    );
+    await expectLater(
+      repository.createGroup('x', 'group', 'TRY', guests: ['İpek', 'ipek']),
+      refuses('name_taken'),
+    );
+  });
+
+  test('a person without an account who left comes back as the same person', () async {
+    final id = await repository.addGuest(trip, 'Işıl');
+    final cake = ExpenseDraft(
+      groupId: trip,
+      title: 'Kek',
+      categoryId: 'food',
+      amount: 100,
+      currency: 'TRY',
+      mode: SplitMode.equal,
+      note: '',
+      spentOn: DateTime(2026, 7, 1),
+      paidBy: 'deniz',
+      shares: [(userId: id, weight: 1, share: 100)],
+    );
+    final expense = await repository.saveExpense(cake);
+    await repository.recordSettlement(trip, from: id, to: 'deniz', amount: 100);
+    await repository.removeMember(trip, id);
+    await expectLater(repository.saveExpense(cake, id: expense), refuses('member_left'));
+    expect(await repository.addGuest(trip, 'IŞIL'), id);
+    await repository.saveExpense(cake, id: expense);
+  });
+
+  test('others record the payments of people without an account', () async {
+    final [a, b] = [await repository.addGuest(trip, 'A'), await repository.addGuest(trip, 'B')];
+    Future<SettlementStatus> pay(String from, String to) async {
+      await repository.recordSettlement(trip, from: from, to: to, amount: 10);
+      return (await ledger()).settlements
+          .firstWhere((settlement) => settlement.from == from && settlement.to == to)
+          .status;
+    }
+
+    expect(await pay('deniz', a), SettlementStatus.confirmed);
+    expect(await pay(a, 'deniz'), SettlementStatus.confirmed);
+    expect(await pay(a, b), SettlementStatus.confirmed);
+    expect(await pay(a, 'mert'), SettlementStatus.pending);
+    await expectLater(pay('elif', a), refuses('not_allowed'));
+
+    final pending = (await ledger()).settlements.firstWhere((settlement) => settlement.to == 'mert');
+    await expectLater(repository.decideSettlement(pending.id, accept: true), refuses('not_allowed'));
+    repository.actAs('mert');
+    await repository.decideSettlement(pending.id, accept: false);
+    repository.actAs('deniz');
+    final decision = (await repository.notifications()).first;
+    expect(decision.kind, EventKind.settlementRejected);
+    expect(decision.subject, 'A → Mert Yalçın');
   });
 
   test('notifications reach the people involved, not the actor', () async {

@@ -5,6 +5,8 @@ major_version = 17
 
 [auth.email]
 enable_signup = true
+# Sign-up works without a custom SMTP server.
+enable_confirmations = false
 otp_length = 6
 
 # The app asks for the code itself, so the mail must contain it instead of a link.

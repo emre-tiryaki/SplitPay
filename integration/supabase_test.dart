@@ -94,6 +94,36 @@ void main() {
     expect((await burak.history(groupId)).map((event) => event.kind), contains(EventKind.memberJoined));
   });
 
+  test('people without an account', () async {
+    final id = await ayse.createGroup('Piknik', 'party', 'TRY', guests: ['Ali']);
+    Future<Ledger> picnic() async => (await ayse.ledgers()).firstWhere((ledger) => ledger.group.id == id);
+    final ali = (await picnic()).members.firstWhere((member) => member.isGuest);
+    expect(ali.name, 'Ali');
+    final veli = await ayse.addGuest(id, 'Veli');
+    await expectLater(ayse.addGuest(id, 'veli'), refuses('name_taken'));
+    await ayse.renameGuest(id, veli, 'Veli K.');
+    expect((await picnic()).member(veli).name, 'Veli K.');
+
+    await ayse.saveExpense(
+      ExpenseDraft(
+        groupId: id,
+        title: 'Mangal',
+        categoryId: 'food',
+        amount: 300,
+        currency: 'TRY',
+        mode: SplitMode.equal,
+        note: '',
+        spentOn: DateTime.now(),
+        paidBy: ali.userId,
+        shares: [(userId: veli, weight: 1, share: 300)],
+      ),
+    );
+    await ayse.recordSettlement(id, from: veli, to: ali.userId, amount: 300);
+    expect(netBalances(await picnic()).values, everyElement(0));
+    await ayse.deleteGroup(id);
+    expect((await ayse.ledgers()).where((ledger) => ledger.group.id == id), isEmpty);
+  });
+
   test('profile and IBAN', () async {
     await burak.updateProfile('Burak Can', 3);
     expect((await burak.profile()).name, 'Burak Can');

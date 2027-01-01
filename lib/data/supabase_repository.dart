@@ -26,7 +26,7 @@ class SupabaseRepository implements Repository {
   Timer? _debounce;
 
   static const _ledgerColumns =
-      '*, group_members(*, profiles(full_name, color)), '
+      '*, group_members(*, profiles(full_name, color, guest_of)), '
       'expenses(*, expense_splits(*), expense_receipts(path)), settlements(*), group_budgets(*)';
 
   Future<void> _switchListener(String? userId) async {
@@ -52,9 +52,6 @@ class SupabaseRepository implements Repository {
     }
     return channel.subscribe();
   }
-
-  @override
-  bool get isDemo => false;
 
   @override
   String? get currentUserId => _client.auth.currentUser?.id;
@@ -159,10 +156,13 @@ class SupabaseRepository implements Repository {
   });
 
   @override
-  Future<String> createGroup(String name, String icon, String currency) => _mutate(
-    () =>
-        _client.rpc<String>('create_group', params: {'p_name': name, 'p_icon': icon, 'p_currency': currency}),
-  );
+  Future<String> createGroup(String name, String icon, String currency, {List<String> guests = const []}) =>
+      _mutate(
+        () => _client.rpc<String>(
+          'create_group',
+          params: {'p_name': name, 'p_icon': icon, 'p_currency': currency, 'p_guests': guests},
+        ),
+      );
 
   /// RLS filters forbidden rows instead of failing, so an empty result means "refused".
   Future<void> _requireRow(Future<List<Json>> request) async {
@@ -200,6 +200,15 @@ class SupabaseRepository implements Repository {
   @override
   Future<String> acceptInvite(String code) =>
       _mutate(() => _client.rpc<String>('accept_invite', params: {'p_code': code}));
+
+  @override
+  Future<String> addGuest(String groupId, String name) =>
+      _mutate(() => _client.rpc<String>('add_guest', params: {'p_group': groupId, 'p_name': name}));
+
+  @override
+  Future<void> renameGuest(String groupId, String userId, String name) => _mutate(
+    () => _client.rpc<void>('rename_guest', params: {'p_group': groupId, 'p_user': userId, 'p_name': name}),
+  );
 
   @override
   Future<void> setRole(String groupId, String userId, GroupRole role) => _mutate(

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../domain/models.dart';
 import '../domain/money.dart';
 import '../state.dart';
 import '../ui/theme.dart';
@@ -43,6 +44,8 @@ class NewGroupScreen extends ConsumerStatefulWidget {
 
 class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
   final _name = TextEditingController();
+  final _guest = TextEditingController();
+  final _guests = <String>[];
   String _icon = 'group';
   String _currency = 'TRY';
   String? _problem;
@@ -50,7 +53,22 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _guest.dispose();
     super.dispose();
+  }
+
+  void _addGuest() {
+    final name = _guest.text.trim();
+    if (name.isEmpty) return;
+    setState(() {
+      if (_guests.any((guest) => nameKey(guest) == nameKey(name))) {
+        _problem = '$name zaten listede.';
+      } else {
+        _guests.add(name);
+        _guest.clear();
+        _problem = null;
+      }
+    });
   }
 
   Future<void> _submit() async {
@@ -58,7 +76,12 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
       setState(() => _problem = 'Gruba bir ad ver.');
       return;
     }
-    final id = await ref.read(repositoryProvider).createGroup(_name.text.trim(), _icon, _currency);
+    // A name that was typed but not added yet still counts.
+    _addGuest();
+    if (_problem != null) return;
+    final id = await ref
+        .read(repositoryProvider)
+        .createGroup(_name.text.trim(), _icon, _currency, guests: _guests);
     if (mounted) context.pushReplacement('/groups/$id');
   }
 
@@ -76,6 +99,41 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
         decoration: const InputDecoration(labelText: 'Grup adı', hintText: 'Kaş tatili', counterText: ''),
         onChanged: (_) => setState(() => _problem = null),
       ),
+      const SectionTitle('Kimler var?'),
+      Text(
+        'Adlarını yazman yeter, hesap açmaları gerekmez. Sonradan da ekleyebilirsin.',
+        style: context.text.bodySmall?.copyWith(color: context.scheme.onSurfaceVariant),
+      ),
+      const SizedBox(height: 12),
+      TextField(
+        controller: _guest,
+        maxLength: maxNameLength,
+        textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.done,
+        decoration: InputDecoration(
+          labelText: 'Kişinin adı',
+          counterText: '',
+          suffixIcon: IconButton(tooltip: 'Listeye ekle', icon: const Icon(Icons.add), onPressed: _addGuest),
+        ),
+        onChanged: (_) => setState(() => _problem = null),
+        // Keeps the keyboard open for the next name.
+        onEditingComplete: _addGuest,
+      ),
+      if (_guests.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final guest in _guests)
+              InputChip(
+                label: Text(guest),
+                deleteButtonTooltipMessage: '$guest adını çıkar',
+                onDeleted: () => setState(() => _guests.remove(guest)),
+              ),
+          ],
+        ),
+      ],
       const SectionTitle('Simge'),
       IconPicker(selected: _icon, onChanged: (icon) => setState(() => _icon = icon)),
       const SectionTitle('Para birimi'),

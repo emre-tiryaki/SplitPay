@@ -19,10 +19,11 @@ Ev arkadaşları, gezi ekipleri ve arkadaş grupları için Flutter ile yazılm�
 |:-:|:-:|:-:|:-:|
 | <img src="docs/screenshots/members.png" width="200" alt="Üyeler ve rolleri"> | <img src="docs/screenshots/notifications.png" width="200" alt="Bildirimler"> | <img src="docs/screenshots/groups-dark.png" width="200" alt="Koyu temada gruplar"> | <img src="docs/screenshots/settle-dark.png" width="200" alt="Koyu temada hesaplaşma"> |
 
-Görseller uygulamanın kendisinden, demo verisiyle üretilir.
+Görseller uygulamanın kendisinden, testlerin örnek verisiyle üretilir.
 
 ## Neler yapar?
 
+- **Hesap şart değil:** Arkadaşlarının adını yaz, hesabı böl. Yalnızca kaydı tutan kişinin hesabı olması yeter.
 - **Bölüşüm:** Eşit, tutarla, yüzdeyle veya payla böler. 100 ₺ üç kişiye bölününce kuruş kaybolmaz.
 - **Sadeleştirme:** Gruptaki bütün borçları, `n` kişi için en fazla `n - 1` ödemeyle kapatır.
 - **Döviz:** Harcamayı kendi gününün kuruyla çevirir ve kuru sabitler. Kur sonradan değişse de hesap değişmez.
@@ -40,12 +41,9 @@ Flutter 3.35 veya üstü gerekir.
 git clone https://github.com/emre-tiryaki/SplitPay.git
 cd SplitPay
 flutter pub get
-flutter run
 ```
 
-Anahtar vermezsen uygulama **demo modunda** açılır. Örnek veriler bellekte durur, internet gerekmez. Profil ekranından başka bir kişiye geçerek rolleri ve ödeme onayını deneyebilirsin.
-
-### Supabase ile
+Uygulama bir Supabase projesine bağlanır:
 
 1. [supabase.com](https://supabase.com) üzerinde bir proje aç ve [Supabase CLI](https://supabase.com/docs/guides/cli)'ı kur.
 2. Veritabanını, e-posta ayarlarını ve kur fonksiyonunu gönder:
@@ -65,6 +63,8 @@ Anahtar vermezsen uygulama **demo modunda** açılır. Örnek veriler bellekte d
    flutter run --dart-define-from-file=config.json
    ```
 
+`supabase config push` e-posta doğrulamasını kapatır, böylece kayıt olan kişi hemen girer. Şifre sıfırlama kodunun herkese ulaşması için Supabase panelinden kendi SMTP sunucunu tanımla. Supabase'in hazır e-posta servisi yalnızca proje ekibine gönderir.
+
 `service_role` anahtarını uygulamaya koyma. Onu yalnızca `get-rate` fonksiyonu kullanır ve Supabase kendisi sağlar.
 
 ## Mimari
@@ -73,10 +73,7 @@ Anahtar vermezsen uygulama **demo modunda** açılır. Örnek veriler bellekte d
 flowchart LR
   UI["Ekranlar<br/>lib/screens"] --> State["Riverpod<br/>lib/state.dart"]
   UI --> Domain["Hesap motoru<br/>lib/domain"]
-  State --> Repo{{"Repository"}}
-  Repo --> Demo["DemoRepository<br/>bellekte"]
-  Repo --> Supa["SupabaseRepository"]
-  Demo --> Domain
+  State --> Supa["SupabaseRepository<br/>lib/data"]
   Supa -->|"okuma, RLS"| DB[("PostgreSQL")]
   Supa -->|"yazma, RPC"| DB
   Supa -->|"kur iste"| Fn["get-rate<br/>Edge Function"]
@@ -131,7 +128,7 @@ flutter test integration --concurrency 1 \
   --dart-define=SUPABASE_URL=$API_URL --dart-define=SUPABASE_KEY=$ANON_KEY
 ```
 
-CI her pull request'te bunların hepsini çalıştırır ve demo APK'sını artifact olarak yükler. Ekran görüntülerini yenilemek için:
+CI her pull request'te bunların hepsini çalıştırır ve APK'yı artifact olarak yükler. APK'nın bağlanacağı proje `SUPABASE_URL` ve `SUPABASE_KEY` repo değişkenlerinden okunur, biri eksikse APK derlenmez. Ekran görüntülerini yenilemek için:
 
 ```sh
 flutter test tool/screenshots_test.dart --update-goldens
@@ -139,12 +136,12 @@ flutter test tool/screenshots_test.dart --update-goldens
 
 ## Prompt Driven Development
 
-Proje promptlarla geliştirilir: önce ne istendiği ve nasıl doğrulanacağı yazılır, kod ondan çıkar. Bütün promptlar ve kuralları [prompts/](prompts/) klasöründe.
+Proje promptlarla geliştirilir: önce ne istendiği ve nasıl doğrulanacağı yazılır, kod ondan çıkar. Promptlar konu klasörlerine ayrılmıştır, her özelliğin kendi promptu vardır. Dizin ve kurallar [prompts/](prompts/README.md) içinde.
 
 ## Bilinen sınırlar
 
 - Ödeme bildirimleri uygulama içindedir, push bildirimi yoktur.
-- Gruptaki herkesin hesabı olmalıdır.
+- Hesapsız eklenen kişi sonradan hesap açarsa eski kaydı o hesaba bağlanmaz.
 - Bir harcamayı tek kişi öder. İki kişi ödediyse iki harcama girilir.
 - Gruplar bütün geçmişiyle yüklenir. Binlerce harcamalı gruplarda sayfalama gerekir.
 - APK debug anahtarıyla imzalıdır. Mağazaya çıkmadan önce kendi imza anahtarın gerekir.

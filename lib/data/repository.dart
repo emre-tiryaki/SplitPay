@@ -16,11 +16,11 @@ class AppException implements Exception {
     'settlement_pending': 'Onay bekleyen bir ödeme var. Önce o sonuçlanmalı.',
     'split_mismatch': 'Payların toplamı harcama tutarına eşit değil.',
     'not_a_member': 'Seçilen kişilerden biri artık bu grupta değil.',
+    'name_taken': 'Bu grupta bu adla biri var. Ayırt edici bir ad yaz.',
     'member_left': 'Bu harcamada gruptan ayrılmış biri var. Değiştirmek onun kapanmış hesabını bozar.',
     'date_in_future': 'Gelecek bir tarih seçilemez.',
     'rate_missing': 'Bu tarih için kur alınamadı. Bağlantını kontrol edip yeniden dene.',
     'already_decided': 'Bu ödeme zaten sonuçlanmış.',
-    'demo_auth': 'Demo modunda hesap açılmaz. Karşılama ekranından demoyu aç.',
     'invalid_credentials': 'E-posta veya şifre hatalı.',
     'email_not_confirmed': 'E-postanı doğrula, sonra giriş yap.',
     'user_already_exists': 'Bu e-postayla bir hesap var. Giriş yapmayı dene.',
@@ -41,8 +41,6 @@ class AppException implements Exception {
 /// The app's only door to data. Every rule is enforced behind this interface;
 /// the UI merely hides what would be refused.
 abstract interface class Repository {
-  bool get isDemo;
-
   String? get currentUserId;
 
   /// Emits whenever someone signs in or out.
@@ -66,13 +64,19 @@ abstract interface class Repository {
   Future<void> deletePaymentMethod(String id);
 
   Future<List<Ledger>> ledgers();
-  Future<String> createGroup(String name, String icon, String currency);
+
+  /// [guests] are the names of people to add without an account.
+  Future<String> createGroup(String name, String icon, String currency, {List<String> guests = const []});
   Future<void> updateGroup(String groupId, String name, String icon);
   Future<void> deleteGroup(String groupId);
   Future<void> setBudget(String groupId, String categoryId, int? amount);
 
   Future<String> createInvite(String groupId, GroupRole role);
   Future<String> acceptInvite(String code);
+
+  /// Adds someone by name only and returns their id.
+  Future<String> addGuest(String groupId, String name);
+  Future<void> renameGuest(String groupId, String userId, String name);
   Future<void> setRole(String groupId, String userId, GroupRole role);
   Future<void> removeMember(String groupId, String userId);
 

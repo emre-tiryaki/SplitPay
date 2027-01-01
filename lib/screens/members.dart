@@ -22,7 +22,7 @@ class MembersScreen extends ConsumerWidget {
         context,
         title: role == null ? '${member.name} çıkarılsın mı?' : 'Sahiplik devredilsin mi?',
         body: role == null
-            ? 'Grubu artık göremez. Eski harcamalarda adı kalır.'
+            ? '${member.isGuest ? '' : 'Grubu artık göremez. '}Eski harcamalarda adı kalır.'
             : '${member.name} grubun sahibi olur, sen yönetici olursun. Bunu yalnızca o geri alabilir.',
         action: role == null ? 'Gruptan çıkar' : 'Sahipliği devret',
       );
@@ -39,6 +39,16 @@ class MembersScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _rename(BuildContext context, WidgetRef ref, Member guest) async {
+    final name = await askName(context, title: 'Adı değiştir', action: 'Kaydet', initial: guest.name);
+    if (name == null) return;
+    try {
+      await ref.read(repositoryProvider).renameGuest(ledger.group.id, guest.userId, name);
+    } on Exception catch (error) {
+      if (context.mounted) showMessage(context, errorText(error));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userId = ref.watch(userIdProvider).valueOrNull ?? '';
@@ -48,7 +58,7 @@ class MembersScreen extends ConsumerWidget {
       floatingActionButton: mine.isManager
           ? FloatingActionButton.extended(
               onPressed: () => context.push('/groups/${ledger.group.id}/invite'),
-              icon: const Icon(Icons.person_add_alt_outlined),
+              icon: const Icon(Icons.mail_outline),
               label: const Text('Davet et'),
             )
           : null,
@@ -60,14 +70,23 @@ class MembersScreen extends ConsumerWidget {
               member: member,
               isMe: member.userId == userId,
               roles: [
-                if (member.userId != userId)
+                if (member.userId != userId && !member.isGuest)
                   for (final role in GroupRole.values)
                     if (role != member.role && mine.canChangeRole(member.role, role)) role,
               ],
               canRemove: member.userId != userId && mine.canRemove(member.role),
               onSelected: (role) => _apply(context, ref, member, role),
+              onRename: member.isGuest && mine.isManager ? () => _rename(context, ref, member) : null,
             ),
             const Divider(),
+          ],
+          if (mine.canWrite) ...[
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () => addGuest(context, ref, ledger.group.id),
+              icon: const Icon(Icons.person_add_alt_outlined),
+              label: const Text('Adıyla kişi ekle'),
+            ),
           ],
           const SizedBox(height: 20),
           for (final line in const [
@@ -75,6 +94,7 @@ class MembersScreen extends ConsumerWidget {
             'Yönetici üyeleri ve bütün harcamaları yönetir.',
             'Üye harcama ekler, yalnızca kendi eklediğini değiştirir.',
             'İzleyici yalnızca görür.',
+            'Hesabı olmayan kişinin harcama ve ödemelerini diğerleri kaydeder.',
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
@@ -96,6 +116,7 @@ class _MemberTile extends StatelessWidget {
     required this.roles,
     required this.canRemove,
     required this.onSelected,
+    this.onRename,
   });
 
   final Member member;
@@ -106,13 +127,16 @@ class _MemberTile extends StatelessWidget {
   /// Null means "remove from the group".
   final ValueChanged<GroupRole?> onSelected;
 
+  /// Only for people without an account.
+  final VoidCallback? onRename;
+
   @override
   Widget build(BuildContext context) => ListTile(
     contentPadding: const EdgeInsets.symmetric(vertical: 4),
     leading: Avatar.member(member),
     title: Text(isMe ? '${member.name} (sen)' : member.name),
-    subtitle: Text(roleNames[member.role]!),
-    trailing: roles.isEmpty && !canRemove
+    subtitle: Text(member.isGuest ? 'Hesabı yok' : roleNames[member.role]!),
+    trailing: roles.isEmpty && !canRemove && onRename == null
         ? null
         : PopupMenuButton<VoidCallback>(
             tooltip: '${member.name} için işlemler',
@@ -123,6 +147,8 @@ class _MemberTile extends StatelessWidget {
                   value: () => onSelected(role),
                   child: Text(role == GroupRole.owner ? 'Sahipliği devret' : '${roleNames[role]} yap'),
                 ),
+              if (onRename case final onRename?)
+                PopupMenuItem(value: onRename, child: const Text('Adı değiştir')),
               if (canRemove) PopupMenuItem(value: () => onSelected(null), child: const Text('Gruptan çıkar')),
             ],
           ),
