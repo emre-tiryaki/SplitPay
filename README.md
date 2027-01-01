@@ -46,7 +46,7 @@ flutter pub get
 Uygulama bir Supabase projesine bağlanır:
 
 1. [supabase.com](https://supabase.com) üzerinde bir proje aç ve [Supabase CLI](https://supabase.com/docs/guides/cli)'ı kur.
-2. Veritabanını, e-posta ayarlarını ve kur fonksiyonunu gönder:
+2. Veritabanını, e-posta ayarlarını ve kur fonksiyonunu gönder. Ücretsiz planda kendi SMTP sunucun yoksa önce `supabase/config.toml` içindeki `[auth.email.template.recovery]` bölümünü geçici olarak çıkar, yoksa `config push` reddedilir:
 
    ```sh
    supabase login
@@ -65,7 +65,7 @@ Uygulama bir Supabase projesine bağlanır:
 
 `supabase config push` e-posta doğrulamasını kapatır, böylece kayıt olan kişi hemen girer.
 
-Şifre sıfırlama için kendi SMTP sunucun gerekir. Supabase'in hazır e-posta servisi yalnızca proje ekibine gönderir, ücretsiz planda şablon değişikliğini de kabul etmez. SMTP tanımlayana kadar `config push` öncesinde `supabase/config.toml` içindeki `[auth.email.template.recovery]` bölümünü geçici olarak çıkar. SMTP'yi tanımlayınca bölümü geri koyup komutu yeniden çalıştır.
+Şifre sıfırlama için kendi SMTP sunucun gerekir. Supabase'in hazır e-posta servisi yalnızca proje ekibine gönderir, ücretsiz planda şablon değişikliğini de kabul etmez. SMTP'yi Supabase panelinden tanımlayınca çıkardığın bölümü geri koyup `supabase config push` komutunu yeniden çalıştır.
 
 `service_role` anahtarını uygulamaya koyma. Onu yalnızca `get-rate` fonksiyonu kullanır ve Supabase kendisi sağlar.
 
