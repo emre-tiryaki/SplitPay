@@ -128,7 +128,7 @@ flutter test integration --concurrency 1 \
   --dart-define=SUPABASE_URL=$API_URL --dart-define=SUPABASE_KEY=$ANON_KEY
 ```
 
-CI her pull request'te bunların hepsini çalıştırır ve APK'yı artifact olarak yükler. APK'nın bağlanacağı proje `SUPABASE_URL` ve `SUPABASE_KEY` repo değişkenlerinden okunur. Ekran görüntülerini yenilemek için:
+CI her pull request'te bunların hepsini çalıştırır ve APK'yı artifact olarak yükler. APK'nın bağlanacağı proje `SUPABASE_URL` ve `SUPABASE_KEY` repo değişkenlerinden okunur, biri eksikse APK derlenmez. Ekran görüntülerini yenilemek için:
 
 ```sh
 flutter test tool/screenshots_test.dart --update-goldens
