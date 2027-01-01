@@ -28,7 +28,7 @@ class SettleScreen extends ConsumerWidget {
     );
     final canWrite = ledger.member(userId).role.canWrite;
     final pending = ledger.settlements.where((s) => s.status == SettlementStatus.pending);
-    String shortName(String id) => id == userId ? 'Sen' : ledger.member(id).name.split(' ').first;
+    String nameOf(String id) => id == userId ? 'Sen' : ledger.member(id).name;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Kim kime ödeyecek?')),
@@ -43,7 +43,7 @@ class SettleScreen extends ConsumerWidget {
               else
                 for (final transfer in transfers)
                   SlipRow(
-                    '${shortName(transfer.from)} → ${shortName(transfer.to)}',
+                    '${nameOf(transfer.from)} → ${nameOf(transfer.to)}',
                     formatMoney(transfer.amount, currency),
                     strong: transfer.from == userId || transfer.to == userId,
                   ),
@@ -53,7 +53,7 @@ class SettleScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             for (final settlement in pending)
               Text(
-                'Onay bekliyor, henüz düşülmedi: ${shortName(settlement.from)} → ${shortName(settlement.to)}, '
+                'Onay bekliyor, henüz düşülmedi: ${nameOf(settlement.from)} → ${nameOf(settlement.to)}, '
                 '${formatMoney(settlement.amount, currency)}',
                 style: context.text.bodySmall?.copyWith(color: context.scheme.onSurfaceVariant),
               ),
@@ -77,7 +77,7 @@ class SettleScreen extends ConsumerWidget {
                       ? 'Öde: ${ledger.member(transfer.to).name}'
                       : transfer.to == userId
                       ? 'Ödeme aldım: ${ledger.member(transfer.from).name}'
-                      : 'Ödemeyi kaydet: ${shortName(transfer.from)} → ${shortName(transfer.to)}',
+                      : 'Ödemeyi kaydet: ${nameOf(transfer.from)} → ${nameOf(transfer.to)}',
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -93,7 +93,7 @@ class SettleScreen extends ConsumerWidget {
             for (final settlement in ledger.settlements)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text('${shortName(settlement.from)} → ${shortName(settlement.to)}'),
+                title: Text('${nameOf(settlement.from)} → ${nameOf(settlement.to)}'),
                 subtitle: Text('${formatFullDay(settlement.createdAt)}, ${_statusNames[settlement.status]}'),
                 trailing: Text(formatMoney(settlement.amount, currency), style: context.text.titleSmall),
               ),
@@ -187,7 +187,6 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     final onBehalf = !receiving && widget.from != userId;
     final immediate = receiving || to.isGuest;
     final other = receiving ? from : to;
-    final methods = ref.watch(paymentMethodsProvider(widget.to));
 
     return FormPage(
       title: receiving ? 'Ödeme aldım' : (onBehalf ? 'Ödemeyi kaydet' : 'Öde'),
@@ -230,7 +229,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         if (!receiving && !to.isGuest) ...[
           const SectionTitle('IBAN'),
           AsyncView(
-            value: methods,
+            value: ref.watch(paymentMethodsProvider(widget.to)),
             onRetry: () => ref.invalidate(paymentMethodsProvider(widget.to)),
             builder: (methods) => methods.isEmpty
                 ? Text('${other.name} henüz IBAN eklememiş.', style: context.text.bodyMedium)

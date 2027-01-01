@@ -102,6 +102,37 @@ void main() {
     expect(find.textContaining('50,00 ₺ ödemeyi kaydetti: Veli → Ali', findRichText: true), findsOneWidget);
   });
 
+  testWidgets('people who share a first name can be told apart when settling', (tester) async {
+    final app = await pumpApp(tester, size: const Size(360, 1000), textScale: 1.3);
+    final groupId = await app.repository.createGroup('Halı saha', 'sport', 'TRY', guests: ['Ali', 'Ali K.']);
+    final members = (await app.repository.ledgers())
+        .firstWhere((ledger) => ledger.group.id == groupId)
+        .members;
+    String id(String name) => members.firstWhere((member) => member.name == name).userId;
+    await app.repository.saveExpense(
+      ExpenseDraft(
+        groupId: groupId,
+        title: 'Saha',
+        categoryId: 'fun',
+        amount: 5000,
+        currency: 'TRY',
+        mode: SplitMode.equal,
+        note: '',
+        spentOn: testNow,
+        paidBy: id('Ali'),
+        shares: [(userId: id('Ali K.'), weight: 1, share: 5000)],
+      ),
+    );
+    app.router.go('/groups/$groupId/settle');
+    await tester.pumpAndSettle();
+    expect(find.text('Ali K. → Ali'), findsOneWidget);
+    await tapText(tester, 'Ödemeyi kaydet: Ali K. → Ali');
+    await tapText(tester, 'Ödemeyi kaydet');
+    expect(find.text('Hesap kapalı'), findsOneWidget);
+    // Now in the payment history.
+    expect(find.text('Ali K. → Ali'), findsOneWidget);
+  });
+
   testWidgets('a person without an account can be renamed but gets no role', (tester) async {
     final app = await pumpApp(tester);
     app.router.go('/groups/$trip/members');
