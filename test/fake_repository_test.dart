@@ -142,6 +142,36 @@ void main() {
     await repository.renameGuest(trip, id, 'Oya K.');
     await repository.removeMember(trip, id);
     await repository.addGuest(trip, 'Oya K.');
+    await expectLater(
+      repository.createGroup('x', 'group', 'TRY', guests: ['Işıl', 'IŞIL']),
+      refuses('name_taken'),
+    );
+    await expectLater(
+      repository.createGroup('x', 'group', 'TRY', guests: ['İpek', 'ipek']),
+      refuses('name_taken'),
+    );
+  });
+
+  test('a person without an account who left comes back as the same person', () async {
+    final id = await repository.addGuest(trip, 'Işıl');
+    final cake = ExpenseDraft(
+      groupId: trip,
+      title: 'Kek',
+      categoryId: 'food',
+      amount: 100,
+      currency: 'TRY',
+      mode: SplitMode.equal,
+      note: '',
+      spentOn: DateTime(2026, 7, 1),
+      paidBy: 'deniz',
+      shares: [(userId: id, weight: 1, share: 100)],
+    );
+    final expense = await repository.saveExpense(cake);
+    await repository.recordSettlement(trip, from: id, to: 'deniz', amount: 100);
+    await repository.removeMember(trip, id);
+    await expectLater(repository.saveExpense(cake, id: expense), refuses('member_left'));
+    expect(await repository.addGuest(trip, 'IŞIL'), id);
+    await repository.saveExpense(cake, id: expense);
   });
 
   test('others record the payments of people without an account', () async {
@@ -164,7 +194,9 @@ void main() {
     repository.actAs('mert');
     await repository.decideSettlement(pending.id, accept: false);
     repository.actAs('deniz');
-    expect((await repository.notifications()).first.kind, EventKind.settlementRejected);
+    final decision = (await repository.notifications()).first;
+    expect(decision.kind, EventKind.settlementRejected);
+    expect(decision.subject, 'A → Mert Yalçın');
   });
 
   test('notifications reach the people involved, not the actor', () async {

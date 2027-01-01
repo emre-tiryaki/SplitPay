@@ -19,6 +19,12 @@ language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.profiles where id = p_user and guest_of is not null)
 $$;
 
+-- Internal: names that differ only in case, outer spaces or the Turkish dot of i are the same name.
+create function public.name_key(p_name text) returns text
+language sql immutable set search_path = '' as $$
+  select lower(translate(btrim(p_name), 'İIı', 'iii'))
+$$;
+
 -- Internal: people without an account are told apart only by their name. Callers lock the group.
 create function public.require_free_name(p_group uuid, p_name text, p_except uuid) returns void
 language plpgsql stable security definer set search_path = '' as $$
@@ -26,18 +32,29 @@ begin
   if exists (
     select 1 from public.group_members m join public.profiles p on p.id = m.user_id
     where m.group_id = p_group and m.left_at is null and m.user_id is distinct from p_except
-      and lower(btrim(p.full_name)) = lower(btrim(p_name))
+      and public.name_key(p.full_name) = public.name_key(p_name)
   ) then
     raise exception 'name_taken';
   end if;
 end $$;
 
 -- Internal: the caller has checked permissions and locked the group.
+-- A guest who left comes back as the same person, otherwise their old expenses stay locked.
 create function public.insert_guest(p_group uuid, p_name text) returns uuid
 language plpgsql security definer set search_path = '' as $$
-declare v_id uuid := gen_random_uuid();
+declare v_id uuid;
 begin
   perform public.require_free_name(p_group, p_name, null);
+  select m.user_id into v_id
+  from public.group_members m join public.profiles p on p.id = m.user_id
+  where m.group_id = p_group and m.left_at is not null and p.guest_of is not null
+    and public.name_key(p.full_name) = public.name_key(p_name)
+  order by m.left_at desc limit 1;
+  if found then
+    update public.group_members set left_at = null, joined_at = now() where group_id = p_group and user_id = v_id;
+    return v_id;
+  end if;
+  v_id := gen_random_uuid();
   insert into public.profiles (id, full_name, color, guest_of)
   values (v_id, btrim(p_name), abs(hashtext(v_id::text)::bigint) % 8, p_group);
   insert into public.group_members (group_id, user_id, role) values (p_group, v_id, 'member');
@@ -133,6 +150,15 @@ begin
     (select full_name from public.profiles where id = p_user), null, null, array[p_user]);
 end $$;
 
+-- Internal: the actor alone does not tell who paid whom once a guest is involved.
+create function public.payment_subject(p_from uuid, p_to uuid) returns text
+language sql stable security definer set search_path = '' as $$
+  select case when public.is_guest(p_from) or public.is_guest(p_to) then
+    (select full_name from public.profiles where id = p_from) || ' → '
+      || (select full_name from public.profiles where id = p_to)
+  else '' end
+$$;
+
 -- Anyone who can write may record what a guest paid. A guest cannot approve, so a payment to
 -- a guest counts at once. A payment to someone with an account still waits for their approval.
 create or replace function public.record_settlement(p_group uuid, p_from uuid, p_to uuid, p_amount bigint) returns uuid
@@ -141,7 +167,6 @@ declare
   v_id uuid;
   v_currency text;
   v_confirmed boolean := auth.uid() = p_to or public.is_guest(p_to);
-  v_subject text := '';
 begin
   select currency into v_currency from public.groups where id = p_group for share;
   if not public.can_write(p_group)
@@ -156,18 +181,13 @@ begin
     case when v_confirmed then 'confirmed' else 'pending' end::public.settlement_status,
     auth.uid(), case when v_confirmed then now() end)
   returning id into v_id;
-  -- The actor alone does not tell who paid whom once a guest is involved.
-  if public.is_guest(p_from) or public.is_guest(p_to) then
-    v_subject := (select full_name from public.profiles where id = p_from) || ' → '
-      || (select full_name from public.profiles where id = p_to);
-  end if;
   perform public.log_event(p_group,
     case when v_confirmed then 'settlement_confirmed' else 'settlement_requested' end::public.event_kind,
-    v_subject, p_amount, v_currency, array[p_from, p_to]);
+    public.payment_subject(p_from, p_to), p_amount, v_currency, array[p_from, p_to]);
   return v_id;
 end $$;
 
--- As before, but the decision also reaches whoever recorded the payment for a guest.
+-- As before, but the decision names both sides and also reaches whoever recorded the payment for a guest.
 create or replace function public.decide_settlement(p_id uuid, p_accept boolean) returns void
 language plpgsql security definer set search_path = '' as $$
 declare v_row public.settlements;
@@ -182,12 +202,14 @@ begin
   where id = p_id;
   perform public.log_event(v_row.group_id,
     case when p_accept then 'settlement_confirmed' else 'settlement_rejected' end::public.event_kind,
-    '', v_row.amount_minor, (select currency from public.groups where id = v_row.group_id),
+    public.payment_subject(v_row.from_user, v_row.to_user), v_row.amount_minor,
+    (select currency from public.groups where id = v_row.group_id),
     array[v_row.from_user, v_row.created_by]);
 end $$;
 
 revoke execute on function
-  public.handle_deleted_user(), public.is_guest(uuid), public.require_free_name(uuid, text, uuid),
+  public.handle_deleted_user(), public.is_guest(uuid), public.name_key(text),
+  public.require_free_name(uuid, text, uuid), public.payment_subject(uuid, uuid),
   public.insert_guest(uuid, text), public.add_guest(uuid, text), public.rename_guest(uuid, uuid, text),
   public.create_group(text, text, text, text[])
 from public, anon, authenticated;

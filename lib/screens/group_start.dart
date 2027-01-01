@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../domain/models.dart';
 import '../domain/money.dart';
 import '../state.dart';
 import '../ui/theme.dart';
@@ -60,7 +61,7 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
     final name = _guest.text.trim();
     if (name.isEmpty) return;
     setState(() {
-      if (_guests.any((guest) => guest.toLowerCase() == name.toLowerCase())) {
+      if (_guests.any((guest) => nameKey(guest) == nameKey(name))) {
         _problem = '$name zaten listede.';
       } else {
         _guests.add(name);

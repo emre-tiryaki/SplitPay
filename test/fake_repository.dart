@@ -288,15 +288,26 @@ class FakeRepository implements Repository {
   void _requireFreeName(String groupId, String name, {String? except}) {
     final taken = _members[groupId]!.any(
       (member) =>
-          member.active &&
-          member.userId != except &&
-          _people[member.userId]!.name.trim().toLowerCase() == name.trim().toLowerCase(),
+          member.active && member.userId != except && nameKey(_people[member.userId]!.name) == nameKey(name),
     );
     if (taken) _refuse('name_taken');
   }
 
   String _insertGuest(String groupId, String name) {
     _requireFreeName(groupId, name);
+    // removeMember moves people to the end, so the last match left most recently.
+    final former = _members[groupId]!
+        .where(
+          (member) =>
+              !member.active &&
+              _guests.contains(member.userId) &&
+              nameKey(_people[member.userId]!.name) == nameKey(name),
+        )
+        .lastOrNull;
+    if (former != null) {
+      _replaceMember(groupId, former.userId);
+      return former.userId;
+    }
     final id = _id('guest');
     _people[id] = (name: name.trim(), color: _nextId % 8);
     _guests.add(id);
@@ -362,6 +373,8 @@ class FakeRepository implements Repository {
     if (hasPending) _refuse('settlement_pending');
     _log(groupId, EventKind.memberLeft, subject: _people[userId]!.name, notify: [userId]);
     _replaceMember(groupId, userId, active: false);
+    final members = _members[groupId]!;
+    members.add(members.removeAt(members.indexWhere((member) => member.userId == userId)));
   }
 
   // --- Expenses ----------------------------------------------------------
@@ -495,6 +508,9 @@ class FakeRepository implements Repository {
 
   // --- Settlements -------------------------------------------------------
 
+  String _paymentSubject(String from, String to) =>
+      _guests.contains(from) || _guests.contains(to) ? '${_people[from]!.name} → ${_people[to]!.name}' : '';
+
   @override
   Future<void> recordSettlement(
     String groupId, {
@@ -521,9 +537,7 @@ class FakeRepository implements Repository {
     _log(
       groupId,
       confirmed ? EventKind.settlementConfirmed : EventKind.settlementRequested,
-      subject: _guests.contains(from) || _guests.contains(to)
-          ? '${_people[from]!.name} → ${_people[to]!.name}'
-          : '',
+      subject: _paymentSubject(from, to),
       amount: amount,
       currency: _groups[groupId]!.currency,
       notify: [from, to],
@@ -549,6 +563,7 @@ class FakeRepository implements Repository {
       _log(
         groupId,
         accept ? EventKind.settlementConfirmed : EventKind.settlementRejected,
+        subject: _paymentSubject(old.from, old.to),
         amount: old.amount,
         currency: _groups[groupId]!.currency,
         notify: [old.from, _recordedBy[old.id]!],

@@ -99,7 +99,35 @@ void main() {
     expect(find.text('Hesap kapalı'), findsOneWidget);
     app.router.go('/groups/$groupId/history');
     await tester.pumpAndSettle();
-    expect(find.textContaining('50,00 ₺ ödemeyi kaydetti: Veli → Ali', findRichText: true), findsOneWidget);
+    expect(
+      find.textContaining('50,00 ₺ ödemeyi hesaba işledi: Veli → Ali', findRichText: true),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the answer to a payment says whose payment it was', (tester) async {
+    final app = await pumpApp(tester);
+    const trip = 'group-trip';
+    final guest = await app.repository.addGuest(trip, 'Veli');
+    for (final accept in [true, false]) {
+      app.repository.actAs('deniz');
+      await app.repository.recordSettlement(trip, from: guest, to: 'mert', amount: 5000);
+      final pending = (await app.repository.ledgers())
+          .firstWhere((ledger) => ledger.group.id == trip)
+          .settlements
+          .firstWhere(
+            (settlement) => settlement.from == guest && settlement.status == SettlementStatus.pending,
+          );
+      app.repository.actAs('mert');
+      await app.repository.decideSettlement(pending.id, accept: accept);
+    }
+    await tester.pumpAndSettle();
+    app.router.go('/groups/$trip/history');
+    await tester.pumpAndSettle();
+    Finder line(String text) => find.textContaining('50,00 ₺ $text: Veli → Mert Yalçın', findRichText: true);
+    expect(line('ödemeyi kaydetti'), findsNWidgets(2));
+    expect(line('ödemeyi hesaba işledi'), findsOneWidget);
+    expect(line('ödemeyi almadığını bildirdi'), findsOneWidget);
   });
 
   testWidgets('people who share a first name can be told apart when settling', (tester) async {

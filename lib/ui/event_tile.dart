@@ -19,8 +19,13 @@ String _describe(AppEvent event) {
     EventKind.expenseDeleted => '“${event.subject}” harcamasını sildi, $amount',
     EventKind.commentAdded => '“${event.subject}” harcamasına yorum yazdı',
     // Payments of people without an account carry both names.
-    EventKind.settlementRequested || EventKind.settlementConfirmed when event.subject.isNotEmpty =>
+    EventKind.settlementRequested when event.subject.isNotEmpty =>
       '$amount ödemeyi kaydetti: ${event.subject}',
+    // Logged both for an approval and for a payment that counts at once.
+    EventKind.settlementConfirmed when event.subject.isNotEmpty =>
+      '$amount ödemeyi hesaba işledi: ${event.subject}',
+    EventKind.settlementRejected when event.subject.isNotEmpty =>
+      '$amount ödemeyi almadığını bildirdi: ${event.subject}',
     EventKind.settlementRequested => '$amount ödediğini bildirdi',
     EventKind.settlementConfirmed => '$amount aldığını onayladı',
     EventKind.settlementRejected => '$amount ödemeyi almadığını bildirdi',

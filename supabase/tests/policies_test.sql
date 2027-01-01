@@ -41,6 +41,10 @@ create function test.expense(p_title text, p_amount bigint, p_payer int, p_share
     '2026-12-20', 'equal', '', (select jsonb_agg(jsonb_build_object('user_id', test.uid(i::int), 'weight', 1, 'share_minor', s) order by i)
     from unnest(p_shares) with ordinality as x (s, i)))
 $$;
+create function test.cake(p_id uuid) returns uuid language sql as $$
+  select public.save_expense(p_id, test.id('party'), 'Kek', 'food', 100, 'TRY', test.uid(1), '2026-12-20', 'equal', '',
+    jsonb_build_array(jsonb_build_object('user_id', test.id('isil'), 'weight', 1, 'share_minor', 100)))
+$$;
 
 -- 1 owner, 2 admin, 3 member, 4 viewer, 5 outsider
 insert into auth.users (id, email, raw_user_meta_data)
@@ -187,6 +191,8 @@ select test.login(3);
 insert into test.ctx (key, id) values ('zoe', public.add_guest(test.id('party'), 'Zoe'));
 insert into test.ctx (key, id) select lower(full_name), id from public.profiles where full_name in ('Ali', 'Veli');
 select test.fails($$select public.add_guest(test.id('party'), ' ALI ')$$, 'name_taken', 'an active name cannot be added twice');
+select test.fails($$select public.create_group('x', 'party', 'TRY', '{Işıl,IŞIL}')$$, 'name_taken', 'dotless i matches its capital');
+select test.fails($$select public.create_group('x', 'party', 'TRY', '{İpek,ipek}')$$, 'name_taken', 'dotted i matches its capital');
 select test.fails($$select public.add_guest(test.id('party'), ' ')$$, 'check', 'a guest needs a name');
 select test.fails($$select public.rename_guest(test.id('party'), test.id('ali'), 'x')$$, 'not_allowed', 'member cannot rename guests');
 select test.fails($$select public.record_settlement(test.id('party'), test.uid(1), test.id('ali'), 100)$$, 'not_allowed',
@@ -213,9 +219,17 @@ select public.rename_guest(test.id('party'), test.id('ali'), 'Ali K.');
 select test.fails($$select public.rename_guest(test.id('party'), test.uid(3), 'x')$$, 'not_allowed', 'people with an account cannot be renamed');
 select test.fails($$select public.rename_guest(test.id('party'), test.id('veli'), 'ali k.')$$, 'name_taken', 'a rename cannot take a name in use');
 select test.fails($$select public.insert_guest(test.id('party'), 'x')$$, 'permission denied', 'the unchecked insert is not exposed');
+-- Işıl owes 1 for an old expense, pays and leaves
+insert into test.ctx (key, id) values ('isil', public.add_guest(test.id('party'), 'Işıl'));
+insert into test.ctx (key, id) values ('cake', test.cake(null));
+select public.record_settlement(test.id('party'), test.id('isil'), test.uid(1), 100);
+select public.remove_member(test.id('party'), test.id('isil'));
+select test.fails($$select test.cake(test.id('cake'))$$, 'member_left', 'an expense of a guest who left is locked');
+select test.ok(public.add_guest(test.id('party'), 'IŞIL') = test.id('isil'), 'a guest who left comes back as the same person');
+select test.ok(test.cake(test.id('cake')) = test.id('cake'), 'their old expense can be edited again');
 select test.login(3);
-select test.ok((select count(*) = 1 from public.notifications where group_id = test.id('party') and kind = 'settlement_rejected'),
-  'the recorder learns the decision');
+select test.ok((select count(*) = 1 from public.notifications where group_id = test.id('party') and kind = 'settlement_rejected'
+  and subject = 'Veli → User 1'), 'the recorder learns whose payment was rejected');
 reset role;
 select test.ok((select count(*) from public.notifications n join public.profiles p on p.id = n.user_id where p.guest_of is not null) = 0,
   'guests get no notifications');

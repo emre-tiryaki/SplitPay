@@ -1,3 +1,6 @@
+/// Names with the same key count as the same name: case and the Turkish dot of i do not matter.
+String nameKey(String name) => name.trim().replaceAll(RegExp('[İIı]'), 'i').toLowerCase();
+
 enum GroupRole {
   owner,
   admin,
