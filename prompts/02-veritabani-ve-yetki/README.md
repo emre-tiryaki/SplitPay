@@ -9,7 +9,7 @@ Bu klasördeki bütün promptlar için geçerlidir.
 - Birden çok tabloya yazan işlemler (harcama, ödeme, davet, rol) tek transaction'lık RPC olur.
 - `security definer` fonksiyonların `search_path` değeri boştur. İstemciye açık olanlar çağıranın rolünü kendisi kontrol eder, iç fonksiyonlar istemciye kapalıdır.
 - Hata kodları (`not_allowed`, `rate_missing`, `balance_not_zero` gibi) istemcide Türkçe mesaja çevrilir.
-- Yetki değişirse `DemoRepository` ve iki tarafın testleri de değişir.
+- Yetki değişirse `test/fake_repository.dart` ve iki tarafın testleri de değişir.
 
 ## Promptlar
 
@@ -25,3 +25,4 @@ Bu klasördeki bütün promptlar için geçerlidir.
 | 02.08 | [Bildirim ve geçmiş](08-bildirim-ve-gecmis.md) | `log_event`, `on_comment_added` |
 | 02.09 | [Kur fonksiyonu](09-kur-fonksiyonu.md) | `supabase/functions/get-rate/` |
 | 02.10 | [Fiş depolama](10-fis-depolama.md) | `receipts` bucket'ı |
+| 02.11 | [Hesapsız kişiler](11-hesapsiz-kisiler.md) | `supabase/migrations/*_guests.sql` |
