@@ -51,7 +51,7 @@ Uygulama bir Supabase projesine bağlanır:
    ```sh
    supabase login
    supabase link --project-ref PROJECT_REF
-   supabase db push
+   supabase db push --remote
    supabase config push
    supabase functions deploy get-rate
    ```
@@ -63,7 +63,9 @@ Uygulama bir Supabase projesine bağlanır:
    flutter run --dart-define-from-file=config.json
    ```
 
-`supabase config push` e-posta doğrulamasını kapatır, böylece kayıt olan kişi hemen girer. Şifre sıfırlama kodunun herkese ulaşması için Supabase panelinden kendi SMTP sunucunu tanımla. Supabase'in hazır e-posta servisi yalnızca proje ekibine gönderir.
+`supabase config push` e-posta doğrulamasını kapatır, böylece kayıt olan kişi hemen girer.
+
+Şifre sıfırlama için kendi SMTP sunucun gerekir. Supabase'in hazır e-posta servisi yalnızca proje ekibine gönderir, ücretsiz planda şablon değişikliğini de kabul etmez. SMTP tanımlayana kadar `config push` öncesinde `supabase/config.toml` içindeki `[auth.email.template.recovery]` bölümünü geçici olarak çıkar. SMTP'yi tanımlayınca bölümü geri koyup komutu yeniden çalıştır.
 
 `service_role` anahtarını uygulamaya koyma. Onu yalnızca `get-rate` fonksiyonu kullanır ve Supabase kendisi sağlar.
 
