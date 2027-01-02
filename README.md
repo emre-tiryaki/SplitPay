@@ -35,7 +35,7 @@ SplitPay para transferi yapmaz, yalnızca kaydını tutar.
 
 ## Çalıştır
 
-Flutter 3.35 veya üstü gerekir.
+Flutter 3.50 veya üstü gerekir.
 
 ```sh
 git clone https://github.com/emre-tiryaki/SplitPay.git
