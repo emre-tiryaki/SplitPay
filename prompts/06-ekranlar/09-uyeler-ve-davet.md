@@ -13,3 +13,17 @@ Rollerin ne yaptığı, rol verilirken anlaşılmalı.
 
 ## Kabul kriterleri
 - İzleyici ve üye, davet ve rol işlemlerini görmüyor.
+
+## Veri
+`group_members` ve `profiles` okunur. `set_member_role`, `remove_member` ve `create_invite` RPC'leri yazar.
+
+## Yetki
+Sahip her rolü verir ve sahipliği devreder. Yönetici yalnızca üye ve izleyici arasında değiştirir. Davet sahip ve yöneticiye açıktır.
+
+## Hata ve doğrulama
+- `owner_cannot_leave`, `balance_not_zero`, `settlement_pending`: kişinin neden çıkarılamadığı söylenir.
+- `not_allowed`: rol bu sırada değişmişse görünür.
+
+## Test senaryoları
+- Devirden sonra eski sahip yönetici olur: `test/fake_repository_test.dart`, "ownership can be handed over".
+- Yönetici yönetici atayamaz: `supabase/tests/policies_test.sql`, "admin cannot appoint admins".

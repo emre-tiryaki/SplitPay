@@ -13,3 +13,15 @@ Grubun harcamalarını metin, kategori ve ödeyene göre süzen arama ekranını
 
 ## Kabul kriterleri
 - Sonuç yoksa ekran bunu söylüyor ve filtreleri tek dokunuşla temizletiyor.
+
+## Veri
+`Ledger` içindeki `expenses` ve `group_members`. Yeni tablo veya istek yoktur.
+
+## Yetki
+Grubun bütün üyeleri arar. RLS yüzünden başka grubun harcaması cihaza hiç gelmez.
+
+## Hata ve doğrulama
+- Boş arama bütün harcamaları gösterir. Yükleme hatasını ortak bileşen gösterir.
+
+## Test senaryoları
+- Metin, ödeyen ve kategori birlikte süzer, temizleme hepsini geri getirir: `test/app_test.dart`, "expenses are found by text, category and payer".

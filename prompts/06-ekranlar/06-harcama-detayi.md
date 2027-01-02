@@ -13,3 +13,18 @@ Payları adisyon üzerinde göster. Kur bilgisini, notu, fişleri ve yorumları 
 
 ## Kabul kriterleri
 - Başkası tarafından silinmiş harcama açılırsa ekran bunu söylüyor.
+
+## Veri
+`Ledger` içindeki harcama ve paylar, `expense_receipts`, `expense_comments` ve `receipts` bucket'ı. Silme `delete_expense` RPC'siyle yapılır.
+
+## Yetki
+Herkes görür. Yorumu izleyici dışındakiler yazar. Düzenleme, silme ve fiş ekleme `can_edit_expense` koşuluna bağlıdır.
+
+## Hata ve doğrulama
+- Yorum 1-500 karakterdir. Fiş en fazla 5 MB olabilir.
+- Kamera veya galeri izni yoksa hangi iznin açılacağı söylenir.
+- `member_left`: ayrılmış birinin harcaması silinemez.
+
+## Test senaryoları
+- Yorum ve fiş gerçek sunucuda kaydedilir: `integration/supabase_test.dart`, "comments, receipts, budgets and events".
+- İzleyici yorum yazamaz: `supabase/tests/policies_test.sql`, "viewer cannot comment".

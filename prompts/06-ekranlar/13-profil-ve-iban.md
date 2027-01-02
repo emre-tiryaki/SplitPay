@@ -12,3 +12,16 @@ Profil, profil düzenleme ve IBAN ekranlarını yaz.
 
 ## Kabul kriterleri
 - Avatar rengi ve ad, kaydetmeden önce önizleniyor.
+
+## Veri
+`profiles` ve `payment_methods`. IBAN `TR` ve 24 rakam olarak saklanır.
+
+## Yetki
+Kişi yalnızca kendi profilini ve IBAN'larını değiştirir. Grup arkadaşları IBAN'ı okuyabilir.
+
+## Hata ve doğrulama
+- Ad 1-60, IBAN etiketi 1-40 karakterdir. IBAN'ın kontrol basamakları cihazda, biçimi veritabanında doğrulanır.
+
+## Test senaryoları
+- Yanlış rakamlı IBAN reddedilir: `test/domain_test.dart`, "checks IBAN digits".
+- Yabancı kişi IBAN göremez: `supabase/tests/policies_test.sql`, "outsiders cannot read an IBAN".

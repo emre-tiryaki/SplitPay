@@ -110,7 +110,13 @@ erDiagram
   currencies ||--o{ exchange_rates : ""
 ```
 
-Rol matrisi, iş kuralları ve tabloların görevleri [docs/PLAN.md](docs/PLAN.md) içinde.
+Ayrıntılı dokümanlar:
+
+- [Plan](docs/PLAN.md): amaç, rol matrisi, iş kuralları, ekranlar
+- [Gereksinimler](docs/GEREKSINIMLER.md): gereksinim, prompt, kod ve test eşleşmesi
+- [Mimari](docs/MIMARI.md): katmanlar, veri akışı, kararlar
+- [Veritabanı](docs/VERITABANI.md): tablolar, alanlar, RPC'ler
+- [Yetkilendirme](docs/YETKILENDIRME.md): oturum, roller, tablo bazında izinler
 
 ## Test
 

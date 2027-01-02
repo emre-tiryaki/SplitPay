@@ -13,3 +13,16 @@ Kullanıcının hesabını adisyon olarak, harcamaları liste olarak göster.
 
 ## Kabul kriterleri
 - Harcaması olmayan grupta kullanıcının rolüne uygun bir yönlendirme var.
+
+## Veri
+`ledgerProvider(groupId)`: grubun üyeleri, harcamaları, payları ve ödemeleri. Kalan tutar `netBalances` ile hesaplanır.
+
+## Yetki
+Grubun bütün üyeleri görür. "Harcama ekle" sahip, yönetici ve üyeye açıktır.
+
+## Hata ve doğrulama
+- Silinmiş veya erişilemeyen grupta "Bu gruba erişimin yok" yazar.
+
+## Test senaryoları
+- İzleyici yazma eylemi görmez: `test/app_test.dart`, "a viewer sees no write actions".
+- Var olmayan grup hata vermeden açılır: `test/app_test.dart`, "every screen fits a small phone with large text".
