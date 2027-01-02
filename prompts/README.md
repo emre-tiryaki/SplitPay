@@ -23,6 +23,6 @@ Her konu bir klasör, her özellik o klasörde ayrı bir prompttur. Klasörün `
 | 03 | [Hesap motoru](03-hesap-motoru/README.md) | 5 | `lib/domain/` |
 | 04 | [Tasarım sistemi](04-tasarim-sistemi/README.md) | 5 | `lib/ui/` |
 | 05 | [Veri katmanı](05-veri-katmani/README.md) | 7 | `lib/data/`, `lib/state.dart`, `lib/app.dart` |
-| 06 | [Ekranlar](06-ekranlar/README.md) | 14 | `lib/screens/` |
+| 06 | [Ekranlar](06-ekranlar/README.md) | 15 | `lib/screens/` |
 | 07 | [Test ve CI](07-test-ve-ci/README.md) | 6 | `test/`, `integration/`, `supabase/tests/`, `.github/workflows/` |
 | 08 | [README ve görseller](08-readme-ve-gorseller/README.md) | 3 | `README.md`, `docs/` |

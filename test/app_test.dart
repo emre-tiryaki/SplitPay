@@ -226,6 +226,57 @@ void main() {
     expect(find.text('40,00 ₺'), findsOneWidget);
   });
 
+  testWidgets('expenses are found by text, category and payer', (tester) async {
+    final app = await pumpApp(tester, size: const Size(390, 2000));
+    Future<void> add(String title, String category, String paidBy, {String note = ''}) =>
+        app.repository.saveExpense(
+          ExpenseDraft(
+            groupId: 'group-office',
+            title: title,
+            categoryId: category,
+            amount: 5000,
+            currency: 'TRY',
+            mode: SplitMode.equal,
+            note: note,
+            spentOn: testNow,
+            paidBy: paidBy,
+            shares: [(userId: 'deniz', weight: 1, share: 5000)],
+          ),
+        );
+    await add('IŞIKLI TABELA', 'other', 'mert');
+    await add('Kargo', 'other', 'deniz', note: 'ışıklı tabela için');
+    await add('Simit', 'food', 'deniz');
+
+    app.router.go('/groups/group-office');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Harcama ara'));
+    await tester.pumpAndSettle();
+    void expectFound(Set<String> titles) {
+      for (final title in ['IŞIKLI TABELA', 'Kargo', 'Simit']) {
+        expect(find.text(title), titles.contains(title) ? findsOneWidget : findsNothing, reason: title);
+      }
+    }
+
+    Future<void> pick(String key, String option) async {
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+      await tapText(tester, option);
+    }
+
+    expectFound({'IŞIKLI TABELA', 'Kargo', 'Simit'});
+    await tester.enterText(find.byType(TextField), 'ışıklı');
+    await tester.pumpAndSettle();
+    expectFound({'IŞIKLI TABELA', 'Kargo'});
+    await pick('payer', 'Mert Yalçın');
+    expectFound({'IŞIKLI TABELA'});
+    await pick('category', 'Yemek');
+    expect(find.text('Eşleşen harcama yok'), findsOneWidget);
+    await tapText(tester, 'Filtreleri temizle');
+    expectFound({'IŞIKLI TABELA', 'Kargo', 'Simit'});
+    await pick('category', 'Yemek');
+    expectFound({'Simit'});
+  });
+
   testWidgets('a viewer sees no write actions', (tester) async {
     final app = await pumpApp(tester, user: 'zeynep');
     app.router.go('/groups/$trip');
@@ -287,6 +338,7 @@ void main() {
           '/groups/$group',
           '/groups/$group/settle',
           '/groups/$group/new-expense',
+          '/groups/$group/search',
           '/groups/$group/members',
           '/groups/$group/invite',
           '/groups/$group/stats',

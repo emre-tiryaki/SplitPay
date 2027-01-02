@@ -8,6 +8,7 @@ import 'domain/models.dart';
 import 'screens/auth.dart';
 import 'screens/expense_detail.dart';
 import 'screens/expense_form.dart';
+import 'screens/expense_search.dart';
 import 'screens/group_detail.dart';
 import 'screens/group_settings.dart';
 import 'screens/group_start.dart';
@@ -100,6 +101,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               expense: ledger.expenses.where((e) => e.id == state.pathParameters['expenseId']).firstOrNull,
             ),
           ),
+          _groupRoute('search', (ledger, _) => ExpenseSearchScreen(ledger: ledger)),
           _groupRoute('members', (ledger, _) => MembersScreen(ledger: ledger)),
           _groupRoute('invite', (ledger, _) => InviteScreen(ledger: ledger)),
           _groupRoute('stats', (ledger, _) => StatsScreen(ledger: ledger)),

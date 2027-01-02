@@ -29,3 +29,4 @@ Bu klasördeki bütün promptlar için geçerlidir.
 | 06.12 | [Bildirimler](12-bildirimler.md) | `lib/screens/home.dart`, `lib/ui/event_tile.dart` |
 | 06.13 | [Profil ve IBAN](13-profil-ve-iban.md) | `lib/screens/profile.dart` |
 | 06.14 | [Hesapsız kişiler](14-hesapsiz-kisiler.md) | `lib/screens/group_start.dart`, `lib/screens/expense_form.dart`, `lib/screens/members.dart`, `lib/screens/settle.dart` |
+| 06.15 | [Harcama arama](15-harcama-arama.md) | `lib/screens/expense_search.dart` |

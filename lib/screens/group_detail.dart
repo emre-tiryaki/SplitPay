@@ -64,7 +64,15 @@ class GroupScreen extends ConsumerWidget {
                   for (final settlement in toApprove)
                     SettlementApproval(ledger: ledger, settlement: settlement),
                   _MyAccount(ledger: ledger, userId: userId),
-                  if (ledger.expenses.isNotEmpty) const SectionTitle('Harcamalar'),
+                  if (ledger.expenses.isNotEmpty)
+                    SectionTitle(
+                      'Harcamalar',
+                      action: IconButton(
+                        tooltip: 'Harcama ara',
+                        icon: const Icon(Icons.search),
+                        onPressed: () => context.push('/groups/${group.id}/search'),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -85,7 +93,7 @@ class GroupScreen extends ConsumerWidget {
                   itemCount: ledger.expenses.length,
                   separatorBuilder: (_, _) => const Divider(),
                   itemBuilder: (context, index) =>
-                      _ExpenseTile(ledger: ledger, expense: ledger.expenses[index], userId: userId),
+                      ExpenseTile(ledger: ledger, expense: ledger.expenses[index], userId: userId),
                 ),
               ),
           ],
@@ -190,8 +198,8 @@ class SettlementApproval extends ConsumerWidget {
   }
 }
 
-class _ExpenseTile extends StatelessWidget {
-  const _ExpenseTile({required this.ledger, required this.expense, required this.userId});
+class ExpenseTile extends StatelessWidget {
+  const ExpenseTile({super.key, required this.ledger, required this.expense, required this.userId});
 
   final Ledger ledger;
   final Expense expense;
