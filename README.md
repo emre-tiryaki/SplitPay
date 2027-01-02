@@ -67,6 +67,8 @@ Uygulama bir Supabase projesine bağlanır:
 
 Şifre sıfırlama için kendi SMTP sunucun gerekir. Supabase'in hazır e-posta servisi yalnızca proje ekibine gönderir, ücretsiz planda şablon değişikliğini de kabul etmez. SMTP'yi Supabase panelinden tanımlayınca çıkardığın bölümü geri koyup `supabase config push` komutunu yeniden çalıştır.
 
+Gmail kullanacaksan panelde **Authentication → Emails → SMTP Settings** altına sunucu `smtp.gmail.com`, port `465`, kullanıcı adı ve gönderen olarak Gmail adresini, şifre olarak 16 haneli uygulama şifresini boşluksuz yaz. Uygulama şifresini repoya veya `config.json` dosyasına koyma.
+
 `service_role` anahtarını uygulamaya koyma. Onu yalnızca `get-rate` fonksiyonu kullanır ve Supabase kendisi sağlar.
 
 ## Mimari
