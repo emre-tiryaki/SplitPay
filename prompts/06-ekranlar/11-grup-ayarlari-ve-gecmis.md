@@ -27,3 +27,4 @@ Ad ve simgeyi sahip ve yönetici değiştirir, grubu sahip siler, geçmişi büt
 ## Test senaryoları
 - Hesabı açık kişi ayrılamaz: `supabase/tests/policies_test.sql`, "cannot leave with a balance".
 - Geçmiş, ödemenin iki tarafını yazar: `test/app_test.dart`, "the answer to a payment says whose payment it was".
+- Hesabı açık kişi neden ayrılamadığını görür: `test/actions_test.dart`, "leaving needs a closed account".

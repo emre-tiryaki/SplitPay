@@ -27,3 +27,4 @@ Sahip her rolü verir ve sahipliği devreder. Yönetici yalnızca üye ve izleyi
 ## Test senaryoları
 - Devirden sonra eski sahip yönetici olur: `test/fake_repository_test.dart`, "ownership can be handed over".
 - Yönetici yönetici atayamaz: `supabase/tests/policies_test.sql`, "admin cannot appoint admins".
+- Rol değişir, sahiplik devredilir: `test/actions_test.dart`, "change a role and hand over the group".

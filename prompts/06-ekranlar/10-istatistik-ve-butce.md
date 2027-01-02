@@ -27,3 +27,4 @@ Ay ay gezilebilen, kategoriye ve ödeyene göre toplamları gösteren ekranı ve
 ## Test senaryoları
 - Üye bütçe koyamaz: `supabase/tests/policies_test.sql`, "member cannot set budgets".
 - Bütçe gerçek sunucuya yazılır: `integration/supabase_test.dart`, "comments, receipts, budgets and events".
+- Bütçe konur, değişir, kaldırılır: `test/actions_test.dart`, "set, change and clear budgets".

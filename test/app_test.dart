@@ -7,14 +7,6 @@ import 'support.dart';
 
 const trip = 'group-trip';
 
-Future<void> tapText(WidgetTester tester, String text) async {
-  final finder = find.text(text).last;
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
-
 void main() {
   setUpAll(loadAppFonts);
 

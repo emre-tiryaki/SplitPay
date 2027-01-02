@@ -25,3 +25,4 @@ Kişi yalnızca kendi profilini ve IBAN'larını değiştirir. Grup arkadaşlar�
 ## Test senaryoları
 - Yanlış rakamlı IBAN reddedilir: `test/domain_test.dart`, "checks IBAN digits".
 - Yabancı kişi IBAN göremez: `supabase/tests/policies_test.sql`, "outsiders cannot read an IBAN".
+- IBAN eklenir ve silinir: `test/actions_test.dart`, "add and delete an IBAN".

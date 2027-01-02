@@ -27,3 +27,4 @@ Oturum gerekmez. Oturumu açık olan kişi bu ekranlara gelemez, gruplara yönle
 ## Test senaryoları
 - Doğru bilgilerle giriş yapınca gruplar açılır: `test/app_test.dart`, "signing in opens the groups".
 - Yeni şifreyle giriş yapılır: `integration/supabase_test.dart`, "sign in and password reset".
+- Kayıt ve çıkış: `test/actions_test.dart`, "sign up and sign out".
