@@ -12,4 +12,5 @@ RLS politikalarını ve RPC'leri gerçek PostgreSQL üzerinde test et. Kur fonks
 
 ## Kabul kriterleri
 - Üye başkasının harcamasını silemiyor, izleyici yazamıyor, grup dışındaki kişi grup verisi göremiyor.
+- İstemciye dönen her iş kuralı hatası en az bir testte üretiliyor.
 - RLS'i kapalı bir tablo eklenirse test kırılıyor.

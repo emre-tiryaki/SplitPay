@@ -56,3 +56,11 @@ Future<TestApp> pumpApp(
   await tester.pumpAndSettle();
   return (repository: repository, router: container.read(routerProvider));
 }
+
+Future<void> tapText(WidgetTester tester, String text) async {
+  final finder = find.text(text).last;
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}

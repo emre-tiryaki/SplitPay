@@ -18,3 +18,4 @@ Bu klasördeki bütün promptlar için geçerlidir.
 | 01.03 | [İş kuralları](03-is-kurallari.md) | `docs/PLAN.md`, "İş kuralları" |
 | 01.04 | [Tablolar](04-tablolar.md) | `docs/PLAN.md`, "Tablolar" |
 | 01.05 | [Ekran listesi](05-ekran-listesi.md) | `docs/PLAN.md`, "Ekranlar" |
+| 01.06 | [Ayrıntılı dokümanlar](06-ayrintili-dokumanlar.md) | `docs/GEREKSINIMLER.md`, `docs/MIMARI.md`, `docs/VERITABANI.md`, `docs/YETKILENDIRME.md` |

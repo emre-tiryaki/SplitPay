@@ -29,3 +29,11 @@ linter:
 
 formatter:
   page_width: 110
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+  errors:
+    # shortcut: hides every deprecation, remove once the app has moved to package:material_ui.
+    deprecated_member_use: ignore

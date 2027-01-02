@@ -35,7 +35,7 @@ SplitPay para transferi yapmaz, yalnızca kaydını tutar.
 
 ## Çalıştır
 
-Flutter 3.35 veya üstü gerekir.
+Flutter 3.50 veya üstü gerekir.
 
 ```sh
 git clone https://github.com/emre-tiryaki/SplitPay.git
@@ -56,16 +56,18 @@ Uygulama bir Supabase projesine bağlanır:
    supabase functions deploy get-rate
    ```
 
-3. `config.example.json` dosyasını `config.json` olarak kopyala. Proje adresini ve publishable anahtarı yaz. `config.json` git'e girmez.
+3. `assets/config/config.example.json` dosyasını aynı klasöre `config.json` adıyla kopyala. Proje adresini ve publishable anahtarı yaz. `config.json` git'e girmez ama uygulamanın içine paketlenir.
 4. Uygulamayı başlat:
 
    ```sh
-   flutter run --dart-define-from-file=config.json
+   flutter run
    ```
 
 `supabase config push` e-posta doğrulamasını kapatır, böylece kayıt olan kişi hemen girer.
 
 Şifre sıfırlama için kendi SMTP sunucun gerekir. Supabase'in hazır e-posta servisi yalnızca proje ekibine gönderir, ücretsiz planda şablon değişikliğini de kabul etmez. SMTP'yi Supabase panelinden tanımlayınca çıkardığın bölümü geri koyup `supabase config push` komutunu yeniden çalıştır.
+
+Gmail kullanacaksan panelde **Authentication → Emails → SMTP Settings** altına sunucu `smtp.gmail.com`, port `465`, kullanıcı adı ve gönderen olarak Gmail adresini, şifre olarak 16 haneli uygulama şifresini boşluksuz yaz. Uygulama şifresini repoya veya `config.json` dosyasına koyma.
 
 `service_role` anahtarını uygulamaya koyma. Onu yalnızca `get-rate` fonksiyonu kullanır ve Supabase kendisi sağlar.
 
@@ -110,7 +112,13 @@ erDiagram
   currencies ||--o{ exchange_rates : ""
 ```
 
-Rol matrisi, iş kuralları ve tabloların görevleri [docs/PLAN.md](docs/PLAN.md) içinde.
+Ayrıntılı dokümanlar:
+
+- [Plan](docs/PLAN.md): amaç, rol matrisi, iş kuralları, ekranlar
+- [Gereksinimler](docs/GEREKSINIMLER.md): gereksinim, prompt, kod ve test eşleşmesi
+- [Mimari](docs/MIMARI.md): katmanlar, veri akışı, kararlar
+- [Veritabanı](docs/VERITABANI.md): tablolar, alanlar, RPC'ler
+- [Yetkilendirme](docs/YETKILENDIRME.md): oturum, roller, tablo bazında izinler
 
 ## Test
 

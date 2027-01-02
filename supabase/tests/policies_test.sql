@@ -76,6 +76,8 @@ select test.ok((select sum(base_share_minor) = 10000 from public.expense_splits)
 select test.fails($$select test.expense('x', 10000, 3, '{3333,3333,3333}')$$, 'split_mismatch', 'shares must add up');
 select test.fails($$select test.expense('x', 300, 5, '{100,100,100}')$$, 'not_a_member', 'payer must be a member');
 select test.fails($$select test.expense('x', 300, 3, '{100,100,100}', 'EUR')$$, 'rate_missing', 'foreign expense needs a rate');
+select test.fails($$select public.save_expense(null, test.id('group'), 'x', 'food', 100, 'TRY', test.uid(3), current_date + 2, 'equal', '',
+  jsonb_build_array(jsonb_build_object('user_id', test.uid(3), 'weight', 1, 'share_minor', 100)))$$, 'date_in_future', 'expenses cannot be in the future');
 select test.fails($$insert into public.exchange_rates values ('EUR','TRY','2026-12-20',1,'2026-12-20')$$,
   'permission denied', 'clients cannot write rates');
 select test.fails($$update public.expenses set amount_minor = 1$$, 'permission denied', 'expenses cannot be updated directly');
@@ -156,6 +158,10 @@ reset role;
 select test.ok(public.net_balance(test.id('group'), test.uid(2)) = 0, 'confirmed payment closes the debt');
 select test.ok((select sum(public.net_balance(test.id('group'), test.uid(n))) = 0 from generate_series(1, 4) n), 'balances sum to zero');
 
+select test.login(2);
+insert into test.ctx (key, id) values ('extra', public.record_settlement(test.id('group'), test.uid(2), test.uid(3), 100));
+select test.fails($$select public.remove_member(test.id('group'), test.uid(2))$$, 'settlement_pending', 'cannot leave with a pending payment');
+select test.login(3); select public.decide_settlement(test.id('extra'), false);
 select test.login(2); select public.remove_member(test.id('group'), test.uid(2));
 select test.ok((select count(*) from public.expenses) = 0, 'former member loses access');
 select test.login(3);

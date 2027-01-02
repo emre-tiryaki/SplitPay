@@ -13,3 +13,16 @@ Sadeleştirilmiş transferleri adisyon üzerinde göster. Altına üyelerin baki
 
 ## Kabul kriterleri
 - Bütün borçlar kapandığında ekran bunu söylüyor.
+
+## Veri
+`Ledger` içindeki harcama ve ödemeler. Transferler `simplify(netBalances(ledger))` sonucudur, saklanmaz.
+
+## Yetki
+Herkes görür. Ödeme kaydını izleyici dışındakiler, kendi transferi veya hesapsız kişinin ödemesi için açar.
+
+## Hata ve doğrulama
+- Bu ekran veri yazmaz. Yükleme hatasını ortak bileşen gösterir.
+
+## Test senaryoları
+- Bütün borçlar en fazla `n - 1` ödemeyle kapanır: `test/domain_test.dart`, "settles random groups in at most n - 1 payments".
+- İlk adı aynı olanlar ayırt edilir: `test/app_test.dart`, "people who share a first name can be told apart when settling".
