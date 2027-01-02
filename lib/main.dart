@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
@@ -15,18 +18,32 @@ const _supabaseKey = String.fromEnvironment('SUPABASE_KEY');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (_supabaseUrl.isEmpty || _supabaseKey.isEmpty) return runApp(const _MissingConfig());
+  final server = await _serverConfig();
+  if (server == null) return runApp(const _MissingConfig());
   await initializeDateFormatting('tr_TR');
   runApp(
     ProviderScope(
-      overrides: [repositoryProvider.overrideWithValue(await _openRepository())],
+      overrides: [repositoryProvider.overrideWithValue(await _openRepository(server))],
       child: const SplitPayApp(),
     ),
   );
 }
 
-Future<Repository> _openRepository() async {
-  await Supabase.initialize(url: _supabaseUrl, publishableKey: _supabaseKey);
+typedef _Server = ({String url, String key});
+
+/// Build-time values win; otherwise the bundled file, so that a plain `flutter run` works too.
+Future<_Server?> _serverConfig() async {
+  if (_supabaseUrl.isNotEmpty && _supabaseKey.isNotEmpty) return (url: _supabaseUrl, key: _supabaseKey);
+  try {
+    final json = jsonDecode(await rootBundle.loadString('assets/config/config.json')) as Map;
+    return (url: json['SUPABASE_URL'] as String, key: json['SUPABASE_KEY'] as String);
+  } on FlutterError {
+    return null; // The file is not in this build.
+  }
+}
+
+Future<Repository> _openRepository(_Server server) async {
+  await Supabase.initialize(url: server.url, publishableKey: server.key);
   return SupabaseRepository(Supabase.instance.client);
 }
 
@@ -43,8 +60,8 @@ class _MissingConfig extends StatelessWidget {
       body: Guidance(
         title: 'Sunucu ayarı eksik',
         body:
-            'config.example.json dosyasını config.json olarak kopyala, doldur ve uygulamayı '
-            '--dart-define-from-file=config.json ile derle.',
+            'assets/config içindeki config.example.json dosyasını config.json olarak kopyala, '
+            'doldur ve uygulamayı yeniden derle.',
       ),
     ),
   );

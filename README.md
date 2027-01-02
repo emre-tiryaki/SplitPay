@@ -56,11 +56,11 @@ Uygulama bir Supabase projesine bağlanır:
    supabase functions deploy get-rate
    ```
 
-3. `config.example.json` dosyasını `config.json` olarak kopyala. Proje adresini ve publishable anahtarı yaz. `config.json` git'e girmez.
+3. `assets/config/config.example.json` dosyasını aynı klasöre `config.json` adıyla kopyala. Proje adresini ve publishable anahtarı yaz. `config.json` git'e girmez ama uygulamanın içine paketlenir.
 4. Uygulamayı başlat:
 
    ```sh
-   flutter run --dart-define-from-file=config.json
+   flutter run
    ```
 
 `supabase config push` e-posta doğrulamasını kapatır, böylece kayıt olan kişi hemen girer.
